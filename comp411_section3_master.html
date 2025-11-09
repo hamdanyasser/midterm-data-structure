@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COMP411 - Section III: Master Binary Search Trees</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .header h1::before {
+            content: '🌳 ';
+            -webkit-text-fill-color: #667eea;
+        }
+
+        .header p {
+            font-size: 1.4em;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        .progress-section {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3ebd93 0%, #00d2ff 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 180px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+        }
+
+        .tab-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .tab-subtitle {
+            font-size: 0.9em;
+            color: #718096;
+        }
+
+        .content {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            min-height: 800px;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .methodology-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .method-step {
+            background: white;
+            padding: 25px;
+            margin: 15px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .method-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 15px;
+        }
+
+        .method-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .method-content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #4a5568;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 30px;
+            border-radius: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.2em;
+            line-height: 2;
+            margin: 25px 0;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .keyword { color: #f093fb; font-weight: bold; }
+        .variable { color: #4facfe; }
+        .number { color: #3ebd93; }
+        .comment { color: #90cdf4; font-style: italic; }
+
+        .problem-section {
+            margin: 30px 0;
+        }
+
+        .problem-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px 12px 0 0;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .solve-area {
+            background: #f7fafc;
+            padding: 30px;
+            border-radius: 0 0 12px 12px;
+            border: 3px solid #667eea;
+            border-top: none;
+        }
+
+        .hint-box {
+            background: #fff5e6;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .hint-title {
+            font-weight: bold;
+            color: #e65100;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .hint-title::before {
+            content: '💡 ';
+        }
+
+        .interactive-input {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-label {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-family: 'Courier New', Courier, monospace;
+            transition: all 0.3s ease;
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+        }
+
+        .solution-panel {
+            display: none;
+            background: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 3px solid #3ebd93;
+            animation: slideDown 0.5s ease;
+        }
+
+        .solution-panel.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 10000px; }
+        }
+
+        .step {
+            background: #f7fafc;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-right: 15px;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .step-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        .step-content {
+            font-size: 1.15em;
+            line-height: 2;
+            color: #4a5568;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.3em;
+            border: 2px solid #667eea;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .answer-box {
+            background: linear-gradient(135deg, rgba(62, 189, 147, 0.2) 0%, rgba(0, 210, 255, 0.2) 100%);
+            padding: 35px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 4px solid #3ebd93;
+            text-align: center;
+        }
+
+        .answer-box h3 {
+            color: #3ebd93;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .complexity-badge {
+            display: inline-block;
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #3ebd93 0%, #00d2ff 100%);
+            color: white;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.8em;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(62, 189, 147, 0.4);
+        }
+
+        .tree-visualization {
+            background: #f7fafc;
+            padding: 40px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .bst-container {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .tree-node {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            padding: 5px;
+        }
+
+        .tree-node:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .tree-node.root {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .tree-connector {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .tree-label {
+            background: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-size: 1.1em;
+        }
+
+        .note-box {
+            background: #e6f7ff;
+            border-left: 4px solid #1890ff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .note-title {
+            font-weight: bold;
+            color: #0050b3;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .note-title::before {
+            content: '📌 ';
+        }
+
+        .warning-box {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .warning-title {
+            font-weight: bold;
+            color: #c53030;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .warning-title::before {
+            content: '⚠️ ';
+        }
+
+        .key-insight {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.2) 0%, rgba(79, 172, 254, 0.2) 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 2px solid #f093fb;
+        }
+
+        .key-insight-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .comparison-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .correct { border: 3px solid #3ebd93; }
+        .incorrect { border: 3px solid #fc8181; }
+
+        .checklist {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .checklist-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #e2e8f0;
+            background: #f7fafc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item:hover {
+            background: #edf2f7;
+        }
+
+        .checklist-item.checked {
+            border-left-color: #3ebd93;
+            background: #e6fffa;
+        }
+
+        .checkbox {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            margin-right: 15px;
+            vertical-align: middle;
+            transition: all 0.3s ease;
+            text-align: center;
+            line-height: 21px;
+        }
+
+        .checklist-item.checked .checkbox {
+            background: #3ebd93;
+            border-color: #3ebd93;
+            color: white;
+        }
+
+        .checklist-item.checked .checkbox::after {
+            content: '✓';
+            font-weight: bold;
+        }
+
+        .exercise-nav {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .exercise-btn {
+            padding: 15px 25px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .exercise-btn:hover {
+            background: #f7fafc;
+            transform: scale(1.05);
+        }
+
+        .exercise-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .exercise-btn.completed {
+            background: linear-gradient(135deg, #3ebd93 0%, #00d2ff 100%);
+            color: white;
+            border-color: #3ebd93;
+        }
+
+        .exercise {
+            display: none;
+        }
+
+        .exercise.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .table th, .table td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 1.1em;
+        }
+
+        .table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background: #f7fafc;
+        }
+
+        .array-visualization {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .array-element {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .array-element.highlight {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            transform: scale(1.2);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .content { padding: 20px; }
+            .comparison-grid { grid-template-columns: 1fr; }
+            .tabs { flex-direction: column; }
+            .tab { min-width: 100%; }
+        }
+
+        .skewed-tree {
+            text-align: left;
+            padding: 20px;
+            font-family: monospace;
+            font-size: 1.1em;
+            line-height: 2;
+        }
+
+        .balanced-vs-unbalanced {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .tree-example {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tree-example h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.3em;
+        }
+
+        .expansion-box {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .expansion-step {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            padding: 10px;
+            margin: 5px 0;
+            background: #f7fafc;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Master Binary Search Trees</h1>
+            <p>Section III: Complete Understanding • Guaranteed Full Grade</p>
+            <p style="font-size: 1.1em; color: #667eea; margin-top: 10px;">
+                Visual Tree Building • Complexity Analysis • Balancing Algorithms
+            </p>
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%;">
+                        <span id="progressText">0% Complete</span>
+                    </div>
+                </div>
+                <p style="color: white; font-weight: bold;">Master all BST concepts and operations!</p>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showView('methodology')">
+                <div class="tab-title">Methodology</div>
+                <div class="tab-subtitle">Learn BST concepts</div>
+            </div>
+            <div class="tab" onclick="showView('practice')">
+                <div class="tab-title">Practice</div>
+                <div class="tab-subtitle">Solve 5 parts</div>
+            </div>
+            <div class="tab" onclick="showView('reference')">
+                <div class="tab-title">Reference</div>
+                <div class="tab-subtitle">Quick guide</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- METHODOLOGY VIEW -->
+            <div class="view active" id="methodology-view">
+                <h2 style="color: #667eea; font-size: 2.5em; margin-bottom: 30px;">
+                    Binary Search Tree Fundamentals
+                </h2>
+
+                <div class="key-insight">
+                    <div class="key-insight-title">What You Need to Master:</div>
+                    <p style="font-size: 1.2em; line-height: 1.8;">
+                        Section III is about <strong>Binary Search Trees (BST)</strong> - understanding how they're built, 
+                        their properties, complexity analysis, and how to keep them balanced. 
+                        This section combines <strong>algorithm analysis</strong> with <strong>data structure understanding</strong>!
+                    </p>
+                </div>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">BST Core Concepts</h3>
+
+                    <div class="method-step">
+                        <span class="method-number">1</span>
+                        <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                            <div class="method-title">What is a Binary Search Tree?</div>
+                            <div class="method-content">
+                                <strong>BST Property:</strong> For every node:<br>
+                                • All values in <strong>left subtree</strong> are SMALLER<br>
+                                • All values in <strong>right subtree</strong> are LARGER<br><br>
+                                
+                                <strong>Why BSTs are useful:</strong><br>
+                                • Fast search: O(log n) in balanced trees<br>
+                                • Ordered traversal: in-order gives sorted sequence<br>
+                                • Dynamic: easy insertion and deletion
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <span class="method-number">2</span>
+                        <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                            <div class="method-title">Balanced vs Unbalanced Trees</div>
+                            <div class="method-content">
+                                <strong>Balanced Tree:</strong><br>
+                                • Height ≈ log₂(n)<br>
+                                • Left and right subtrees have similar sizes<br>
+                                • Operations are O(log n)<br><br>
+                                
+                                <strong>Unbalanced Tree (Skewed):</strong><br>
+                                • Height ≈ n (worst case: becomes a linked list!)<br>
+                                • One side much heavier than the other<br>
+                                • Operations degrade to O(n)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <span class="method-number">3</span>
+                        <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                            <div class="method-title">Height of a Balanced Tree</div>
+                            <div class="method-content">
+                                <strong>Formula:</strong> h = ⌈log₂(n+1)⌉<br><br>
+                                
+                                <strong>Why?</strong><br>
+                                A balanced binary tree with height h can hold at most 2^h - 1 nodes<br>
+                                So: 2^h - 1 ≥ n<br>
+                                Therefore: h ≥ log₂(n+1)<br><br>
+                                
+                                <strong>Examples:</strong><br>
+                                • n = 1000 → h ≈ 10<br>
+                                • n = 100 → h ≈ 7<br>
+                                • n = 1,000,000 → h ≈ 20
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <span class="method-number">4</span>
+                        <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                            <div class="method-title">InsertBalanced Algorithm Pattern</div>
+                            <div class="method-content">
+                                <strong>Key idea:</strong> Insert middle element first, then recurse on halves<br><br>
+                                
+                                <strong>Steps:</strong><br>
+                                1. Find middle index: q = (p + r) / 2<br>
+                                2. Insert A[q] into tree<br>
+                                3. Recursively insert left half: [p, q-1]<br>
+                                4. Recursively insert right half: [q+1, r]<br><br>
+                                
+                                <strong>Result:</strong> Perfectly balanced tree!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="balanced-vs-unbalanced">
+                    <div class="tree-example">
+                        <h4>BALANCED Tree</h4>
+                        <div style="text-align: center; font-family: monospace; line-height: 2; color: #3ebd93;">
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;\<br>
+                            &nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6<br>
+                            &nbsp;&nbsp;/&nbsp;\&nbsp;&nbsp;/&nbsp;\<br>
+                            &nbsp;1&nbsp;&nbsp;3&nbsp;5&nbsp;&nbsp;7<br>
+                        </div>
+                        <div class="tree-label" style="background: #e6fffa; color: #3ebd93; margin-top: 15px;">
+                            Height = 3<br>
+                            Operations: O(log n)
+                        </div>
+                    </div>
+
+                    <div class="tree-example">
+                        <h4>UNBALANCED Tree (Skewed)</h4>
+                        <div style="text-align: center; font-family: monospace; line-height: 2; color: #fc8181;">
+                            1<br>
+                            &nbsp;\<br>
+                            &nbsp;&nbsp;2<br>
+                            &nbsp;&nbsp;&nbsp;\<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;3<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5
+                        </div>
+                        <div class="tree-label" style="background: #fff5f5; color: #c53030; margin-top: 15px;">
+                            Height = 5<br>
+                            Operations: O(n)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="key-insight">
+                    <div class="key-insight-title">The 5 Parts You'll Master:</div>
+                    <div style="font-size: 1.1em; line-height: 2;">
+                        <strong>Part 1:</strong> Explain how InsertBalanced algorithm works<br>
+                        <strong>Part 2:</strong> Determine if tree is balanced and find its height<br>
+                        <strong>Part 3:</strong> Calculate time complexity of InsertBalanced<br>
+                        <strong>Part 4:</strong> Analyze what happens after inserting descending elements<br>
+                        <strong>Part 5 (Bonus):</strong> Write algorithm to rebalance a tree
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 40px;">
+                    <button class="btn" onclick="showView('practice')" style="font-size: 1.3em; padding: 20px 50px;">
+                        Start Practice Problems
+                    </button>
+                </div>
+            </div>
+
+            <!-- PRACTICE VIEW -->
+            <div class="view" id="practice-view">
+                <h2 style="color: #667eea; font-size: 2.5em; margin-bottom: 20px;">
+                    Practice: Build Your BST Mastery
+                </h2>
+
+                <p style="font-size: 1.3em; line-height: 1.8; margin-bottom: 30px; color: #4a5568;">
+                    Work through all 5 parts systematically. Each builds on the previous one. 
+                    <strong>Try solving first</strong>, use hints if needed, then check the complete solution!
+                </p>
+
+                <div class="exercise-nav">
+                    <button class="exercise-btn active" onclick="showExercise(0)">Part 1</button>
+                    <button class="exercise-btn" onclick="showExercise(1)">Part 2</button>
+                    <button class="exercise-btn" onclick="showExercise(2)">Part 3</button>
+                    <button class="exercise-btn" onclick="showExercise(3)">Part 4</button>
+                    <button class="exercise-btn" onclick="showExercise(4)">Part 5 (Bonus)</button>
+                </div>
+
+                <!-- PART 1 -->
+                <div class="exercise active" id="exercise-0">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            Part 1: How Does InsertBalanced Work?
+                        </div>
+                        <div class="solve-area">
+                            <div class="code-block">
+<span class="keyword">InsertBalanced</span> (T, A, p, r) {
+    <span class="keyword">If</span> p > r
+        <span class="keyword">Return</span> <span class="number">1</span>
+    q ← (p+r)/<span class="number">2</span>
+    <span class="keyword">Insert</span>(T, A[q])  <span class="comment">// Θ(log₂ n)</span>
+    <span class="keyword">InsertBalanced</span> (T, A, p, q-<span class="number">1</span>)
+    <span class="keyword">InsertBalanced</span> (T, A, q+<span class="number">1</span>, r)
+    <span class="keyword">Return</span> <span class="number">1</span>
+}
+<span class="comment">// Given: Sorted array with 1000 elements</span>
+<span class="comment">// Question: Explain how this algorithm functions</span>
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">Your Explanation Checklist:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 1:</strong> Explained what q = (p+r)/2 does
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 2:</strong> Described the recursive pattern
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 3:</strong> Explained why this creates balanced tree
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 4:</strong> Gave concrete example with small array
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Explanation:</label>
+                                <textarea id="answer-0" placeholder="The algorithm finds the middle element of the current interval and inserts it...
+
+Then it goes to the middle of the second interval...
+
+This creates a balanced tree because...
+
+Example with [1,2,3,4,5,6,7]:
+- First inserts 4 (middle)
+- Then inserts..."></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(0, 1)">Hint 1: What is q?</button>
+                                <button class="btn btn-hint" onclick="showHint(0, 2)">Hint 2: Order of insertion</button>
+                                <button class="btn btn-hint" onclick="showHint(0, 3)">Hint 3: Why balanced?</button>
+                                <button class="btn" onclick="showSolution(0)">Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-0-1">
+                                <div class="hint-title">What does q do?</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    q = (p + r) / 2 finds the <strong>middle index</strong> of the current range [p, r]<br><br>
+                                    
+                                    For example:<br>
+                                    • If p=1, r=7: q = (1+7)/2 = 4 (middle of 1,2,3,4,5,6,7)<br>
+                                    • If p=1, r=3: q = (1+3)/2 = 2 (middle of 1,2,3)<br>
+                                    • If p=5, r=7: q = (5+7)/2 = 6 (middle of 5,6,7)
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-0-2">
+                                <div class="hint-title">Order of Insertion</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    The algorithm inserts elements in this order:<br>
+                                    1. Insert middle element of entire array (becomes root)<br>
+                                    2. Recursively insert middle of left half<br>
+                                    3. Recursively insert middle of right half<br>
+                                    4. Continue until all elements inserted<br><br>
+                                    
+                                    For [1,2,3,4,5,6,7]:<br>
+                                    Insert 4 → Insert 2 → Insert 6 → Insert 1, 3, 5, 7
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-0-3">
+                                <div class="hint-title">Why This Creates Balanced Tree</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Because we always choose the middle:<br>
+                                    • Left subtree gets exactly half the remaining elements<br>
+                                    • Right subtree gets exactly half the remaining elements<br>
+                                    • Both subtrees are approximately equal size<br>
+                                    • This ensures height ≈ log₂(n), not n<br><br>
+                                    
+                                    The middle element acts as a perfect "pivot" that balances both sides!
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-0">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    Complete Solution (Teacher's Style)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Algorithm Explanation</div>
+                                        <div class="step-content">
+                                            <strong>The algorithm finds the middle element of the current interval and inserts it.</strong><br>
+                                            Then it goes to the middle of the second interval, then the middle of the second 
+                                            until all elements to the right are inserted. Then the element in the 1st interval 
+                                            is inserted to the left of the leaf (etc.).<br><br>
+                                            
+                                            <strong>Step-by-step process:</strong><br>
+                                            1. Calculate middle index: q = (p+r)/2<br>
+                                            2. Insert A[q] into tree T (costs log₂ n since Insert is O(log n))<br>
+                                            3. Recursively process left half: InsertBalanced(T, A, p, q-1)<br>
+                                            4. Recursively process right half: InsertBalanced(T, A, q+1, r)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Visual Example: Building Tree from [1,2,3,4,5,6,7]</div>
+                                        <div class="tree-visualization">
+                                            <div class="tree-label">Step 1: Insert middle element 4</div>
+                                            <div class="tree-level">
+                                                <div class="tree-node root">4</div>
+                                            </div>
+                                            
+                                            <div class="tree-connector">↓</div>
+                                            <div class="tree-label">Step 2: Insert middle of left [1,2,3] = 2, and middle of right [5,6,7] = 6</div>
+                                            <div style="text-align: center; font-family: monospace; font-size: 1.5em; color: #667eea; margin: 20px 0;">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;4<br>
+                                                &nbsp;&nbsp;/&nbsp;&nbsp;\<br>
+                                                &nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;6
+                                            </div>
+                                            
+                                            <div class="tree-connector">↓</div>
+                                            <div class="tree-label">Step 3: Insert remaining elements (1,3,5,7)</div>
+                                            <div style="text-align: center; font-family: monospace; font-size: 1.5em; color: #667eea; margin: 20px 0;">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4<br>
+                                                &nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;\<br>
+                                                &nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6<br>
+                                                &nbsp;&nbsp;/&nbsp;\&nbsp;&nbsp;/&nbsp;\<br>
+                                                &nbsp;1&nbsp;&nbsp;3&nbsp;5&nbsp;&nbsp;7
+                                            </div>
+                                            
+                                            <div class="tree-label" style="background: #3ebd93; color: white; margin-top: 20px;">
+                                                <strong>Result: Perfectly Balanced Tree!</strong><br>
+                                                Height = 3, all paths roughly equal
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Why This Creates a Balanced Tree</div>
+                                        <div class="step-content">
+                                            <strong>Key insight:</strong> Always choosing the middle ensures equal distribution<br><br>
+                                            
+                                            <strong>At each level:</strong><br>
+                                            • Left subtree receives ⌊n/2⌋ elements<br>
+                                            • Right subtree receives ⌈n/2⌉ elements<br>
+                                            • Difference is at most 1 element!<br><br>
+                                            
+                                            <strong>Result:</strong><br>
+                                            • Both subtrees have approximately equal height<br>
+                                            • Tree height = ⌈log₂(n+1)⌉<br>
+                                            • All operations remain O(log n)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>Key Takeaway</h3>
+                                    <p style="font-size: 1.3em; color: #2d3748;">
+                                        InsertBalanced creates a <strong>perfectly balanced</strong> BST by:<br>
+                                        1. Always inserting the middle element first<br>
+                                        2. Recursively processing left and right halves<br>
+                                        3. Ensuring equal distribution at every level
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ InsertBalanced uses divide-and-conquer strategy</li>
+                                        <li>✅ Middle element becomes the root/pivot</li>
+                                        <li>✅ Recursive structure mirrors tree structure</li>
+                                        <li>✅ Guarantees balanced tree from sorted array</li>
+                                    </ul>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(0); showExercise(1)">
+                                    Mark Complete & Next Part
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART 2 -->
+                <div class="exercise" id="exercise-1">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            Part 2: Is the Tree Balanced? What is the Height?
+                        </div>
+                        <div class="solve-area">
+                            <div class="note-box">
+                                <div class="note-title">Context</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    You have a binary search tree with <strong>1000 elements</strong> created from a 
+                                    sorted array using the InsertBalanced algorithm from Part 1.
+                                </p>
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">Questions to Answer:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Question 1:</strong> Is the created tree balanced?
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Question 2:</strong> What is the height of the tree?
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Bonus:</strong> Explain your reasoning clearly
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Answer:</label>
+                                <textarea id="answer-1" placeholder="Question 1: Is the tree balanced?
+Answer: YES/NO because...
+
+Question 2: What is the height?
+Height = ? because...
+
+Calculation:
+For n = 1000..."></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(1, 1)">Hint 1: Balanced?</button>
+                                <button class="btn btn-hint" onclick="showHint(1, 2)">Hint 2: Height formula</button>
+                                <button class="btn btn-hint" onclick="showHint(1, 3)">Hint 3: Calculate</button>
+                                <button class="btn" onclick="showSolution(1)">Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-1-1">
+                                <div class="hint-title">Is the Tree Balanced?</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Think about how InsertBalanced works:<br>
+                                    • Does it insert elements randomly? <strong>NO</strong><br>
+                                    • Does it always choose the middle? <strong>YES</strong><br>
+                                    • Does this ensure equal distribution? <strong>YES</strong><br><br>
+                                    
+                                    Therefore: The tree IS balanced!<br><br>
+                                    
+                                    The way the algorithm finds and creates the BST ensures equal distribution 
+                                    at every level.
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-1-2">
+                                <div class="hint-title">Height Formula for Balanced BST</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    For a balanced binary tree with n nodes:<br><br>
+                                    
+                                    <strong>Formula:</strong> h = ⌈log₂(n+1)⌉<br><br>
+                                    
+                                    <strong>Why?</strong><br>
+                                    A complete binary tree of height h has:<br>
+                                    • Minimum nodes: 2^(h-1)<br>
+                                    • Maximum nodes: 2^h - 1<br><br>
+                                    
+                                    So: 2^(h-1) ≤ n ≤ 2^h - 1<br>
+                                    Taking log: h ≈ log₂(n+1)
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-1-3">
+                                <div class="hint-title">Calculate for n = 1000</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    h = ⌈log₂(1000+1)⌉<br>
+                                    h = ⌈log₂(1001)⌉<br><br>
+                                    
+                                    Calculate log₂(1001):<br>
+                                    • log₂(512) = 9 (since 2^9 = 512)<br>
+                                    • log₂(1024) = 10 (since 2^10 = 1024)<br>
+                                    • log₂(1001) is between 9 and 10<br>
+                                    • log₂(1001) ≈ 9.97<br><br>
+                                    
+                                    ⌈9.97⌉ = <strong>10</strong>
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-1">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    Complete Solution (Teacher's Style)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Is the Tree Balanced?</div>
+                                        <div class="step-content">
+                                            <strong>Answer: YES, the tree is balanced!</strong><br><br>
+                                            
+                                            <strong>Reasoning:</strong><br>
+                                            A tree is balanced when the way the algorithm finds and creates the BST 
+                                            ensures equal distribution:<br><br>
+                                            
+                                            • InsertBalanced always chooses the middle element<br>
+                                            • This splits the array into two equal (or nearly equal) halves<br>
+                                            • Left and right subtrees have the same size (±1)<br>
+                                            • This property holds recursively at every level<br><br>
+                                            
+                                            <strong>Since all elements to the right are inserted, then the element in the 
+                                            1st interval is inserted to the left of the leaf, the tree remains balanced.</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Calculate the Height</div>
+                                        <div class="step-content">
+                                            <strong>Formula for balanced BST:</strong><br>
+                                            h = ⌈log₂(n+1)⌉<br><br>
+                                            
+                                            <strong>For n = 1000:</strong>
+                                        </div>
+                                        <div class="formula-box">
+                                            h = ⌈log₂(1000 + 1)⌉<br>
+                                            h = ⌈log₂(1001)⌉<br>
+                                            h = ⌈9.97⌉<br>
+                                            h = 10
+                                        </div>
+                                        <div class="step-content">
+                                            <strong>Verification:</strong><br>
+                                            • 2^9 = 512 nodes (too few)<br>
+                                            • 2^10 = 1024 nodes (enough!)<br>
+                                            • Since 512 < 1000 < 1024, we need height 10
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Why This Height?</div>
+                                        <div class="step-content">
+                                            <strong>Understanding the relationship:</strong><br><br>
+                                            
+                                            A complete binary tree of height h can hold:<br>
+                                            • Maximum: 2^h - 1 nodes<br>
+                                            • Example: height 10 → max 1023 nodes<br><br>
+                                            
+                                            For 1000 nodes:<br>
+                                            • Height 9: max 511 nodes ❌ (not enough)<br>
+                                            • Height 10: max 1023 nodes ✅ (sufficient)<br><br>
+                                            
+                                            <strong>Therefore: h = 10</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>Final Answers</h3>
+                                    <div style="margin: 20px 0;">
+                                        <p style="font-size: 1.5em; margin: 10px 0;">
+                                            <strong>Balanced?</strong> 
+                                            <span class="complexity-badge" style="font-size: 0.8em;">YES</span>
+                                        </p>
+                                        <p style="font-size: 1.5em; margin: 10px 0;">
+                                            <strong>Height:</strong> 
+                                            <span class="complexity-badge" style="font-size: 0.8em;">log₂(n) ≈ 10</span>
+                                        </p>
+                                    </div>
+                                    <p style="font-size: 1.2em; margin-top: 20px; color: #2d3748;">
+                                        The height is log₂(n) since the tree is balanced.<br>
+                                        Since all elements to the right are inserted, then the element<br>
+                                        in the 1st interval is inserted to the left of the leaf.
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ InsertBalanced ALWAYS creates balanced tree</li>
+                                        <li>✅ Balanced tree height = log₂(n)</li>
+                                        <li>✅ Formula: h = ⌈log₂(n+1)⌉</li>
+                                        <li>✅ 1000 nodes → height ≈ 10</li>
+                                    </ul>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(1); showExercise(2)">
+                                    Mark Complete & Next Part
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART 3 -->
+                <div class="exercise" id="exercise-2">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            Part 3: Time Complexity of InsertBalanced
+                        </div>
+                        <div class="solve-area">
+                            <div class="code-block">
+<span class="keyword">InsertBalanced</span> (T, A, p, r) {
+    <span class="keyword">If</span> p > r
+        <span class="keyword">Return</span> <span class="number">1</span>
+    q ← (p+r)/<span class="number">2</span>
+    <span class="keyword">Insert</span>(T, A[q])  <span class="comment">// Θ(log₂ n)</span>
+    <span class="keyword">InsertBalanced</span> (T, A, p, q-<span class="number">1</span>)
+    <span class="keyword">InsertBalanced</span> (T, A, q+<span class="number">1</span>, r)
+    <span class="keyword">Return</span> <span class="number">1</span>
+}
+<span class="comment">// Given hint: c + c×log₂(n) = c×log₂(n)</span>
+                            </div>
+
+                            <div class="note-box">
+                                <div class="note-title">What You Need to Find</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Calculate the time complexity of the InsertBalanced algorithm.<br>
+                                    Remember: Insert(T, A[q]) has complexity Θ(log₂ n) since tree is balanced!
+                                </p>
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">Analysis Checklist:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 1:</strong> Write recurrence relation T(n)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 2:</strong> Expand recurrence multiple times
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 3:</strong> Identify the pattern
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 4:</strong> Calculate total and simplify
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Solution:</label>
+                                <textarea id="answer-2" placeholder="Step 1: Recurrence Relation
+T(n) = (cost of Insert) + (two recursive calls)
+T(n) = log₂(n)×c + T(n/2) + T(n/2)
+T(n) = ?
+
+Step 2: Expand
+T(n) = ...
+
+Step 3: Pattern
+At each level...
+
+Step 4: Final complexity
+T(n) = Θ(...)"></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(2, 1)">Hint 1: Recurrence</button>
+                                <button class="btn btn-hint" onclick="showHint(2, 2)">Hint 2: Tree levels</button>
+                                <button class="btn btn-hint" onclick="showHint(2, 3)">Hint 3: Total work</button>
+                                <button class="btn" onclick="showSolution(2)">Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-2-1">
+                                <div class="hint-title">Writing the Recurrence</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Each call does:<br>
+                                    • One Insert(T, A[q]) → costs log₂(n) × c<br>
+                                    • Two recursive calls on half the array<br><br>
+                                    
+                                    Recurrence:<br>
+                                    T(n) = log₂(n)×c + T(n/2) + T(n/2)<br>
+                                    T(n) = log₂(n)×c + 2T(n/2)<br><br>
+                                    
+                                    This is similar to MergeSort pattern!
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-2-2">
+                                <div class="hint-title">Tree Levels Analysis</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Think about the recursion tree:<br><br>
+                                    
+                                    <strong>Level 0:</strong> 1 call with n elements → work = log₂(n)<br>
+                                    <strong>Level 1:</strong> 2 calls with n/2 elements each → work = 2×log₂(n/2)<br>
+                                    <strong>Level 2:</strong> 4 calls with n/4 elements each → work = 4×log₂(n/4)<br>
+                                    <strong>...</strong><br>
+                                    <strong>Level k:</strong> 2^k calls with n/2^k elements each<br><br>
+                                    
+                                    Tree depth: log₂(n) levels
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-2-3">
+                                <div class="hint-title">Calculate Total Work</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Work at level k:<br>
+                                    2^k × log₂(n/2^k) = 2^k × (log₂n - k)<br><br>
+                                    
+                                    Sum over all log₂(n) levels:<br>
+                                    Total ≈ n × log₂(n)<br><br>
+                                    
+                                    Using the given simplification:<br>
+                                    c + c×log₂(n) = c×log₂(n)<br><br>
+                                    
+                                    <strong>Final: Θ(n log n)</strong>
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-2">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    Complete Solution (Teacher's Style)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Setup Recurrence Relation</div>
+                                        <div class="step-content">
+                                            <strong>Each call performs:</strong><br>
+                                            • One Insert(T, A[q]) → costs Θ(log₂ n) since tree is balanced<br>
+                                            • Two recursive calls: InsertBalanced(T, A, p, q-1) and InsertBalanced(T, A, q+1, r)<br>
+                                            • Each recursive call processes approximately n/2 elements<br><br>
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = log₂(n)×c + T(n/2) + T(n/2)<br>
+                                            T(n) = c×log₂(n) + 2T(n/2)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Expand the Recurrence</div>
+                                        <div class="expansion-box">
+                                            <div class="expansion-step">T(n) = c×log₂(n) + 2T(n/2)</div>
+                                            <div class="expansion-step">&nbsp;&nbsp;&nbsp;&nbsp;= c×log₂(n) + 2[c×log₂(n/2) + 2T(n/4)]</div>
+                                            <div class="expansion-step">&nbsp;&nbsp;&nbsp;&nbsp;= c×log₂(n) + 2c×log₂(n/2) + 4T(n/4)</div>
+                                            <div class="expansion-step">&nbsp;&nbsp;&nbsp;&nbsp;= c×log₂(n) + 2c×(log₂n - 1) + 4T(n/4)</div>
+                                            <div class="expansion-step">&nbsp;&nbsp;&nbsp;&nbsp;= 3c×log₂(n) - 2c + 4T(n/4)</div>
+                                            <div class="expansion-step">&nbsp;&nbsp;&nbsp;&nbsp;...</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Analyze with Recursion Tree</div>
+                                        <div class="tree-visualization">
+                                            <div class="tree-label">Work at Each Level</div>
+                                            <div class="tree-level">
+                                                <div class="tree-node">n<br><small>log₂n</small></div>
+                                            </div>
+                                            <div class="tree-connector">/ \</div>
+                                            <div class="tree-level">
+                                                <div class="tree-node">n/2<br><small>log₂(n/2)</small></div>
+                                                <div class="tree-node">n/2<br><small>log₂(n/2)</small></div>
+                                            </div>
+                                            <div class="tree-label"><small>Level 1: 2 × log₂(n/2)</small></div>
+                                            <div class="tree-connector">/ \ / \</div>
+                                            <div class="tree-level">
+                                                <div class="tree-node" style="font-size: 0.9em;">n/4</div>
+                                                <div class="tree-node" style="font-size: 0.9em;">n/4</div>
+                                                <div class="tree-node" style="font-size: 0.9em;">n/4</div>
+                                                <div class="tree-node" style="font-size: 0.9em;">n/4</div>
+                                            </div>
+                                            <div class="tree-label"><small>Level 2: 4 × log₂(n/4)</small></div>
+                                            <div class="tree-connector">⋮</div>
+                                            <div class="tree-label" style="background: #667eea; color: white; margin-top: 20px;">
+                                                <strong>Depth: log₂(n) levels</strong><br>
+                                                Work per level ≈ n<br>
+                                                Total: n × log₂(n)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">4</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Calculate Total Complexity</div>
+                                        <div class="step-content">
+                                            <strong>Teacher's detailed calculation:</strong><br><br>
+                                            
+                                            At level k:<br>
+                                            • Number of nodes: 2^k<br>
+                                            • Size of each: n/2^k<br>
+                                            • Work per node: c × log₂(n/2^k)<br>
+                                            • Total at level k: 2^k × c × log₂(n/2^k)<br><br>
+                                        </div>
+                                        <div class="formula-box" style="font-size: 1.1em; text-align: left;">
+                                            T(n) = Σ(k=0 to log₂n) [2^k × c × log₂(n/2^k)]<br>
+                                            &nbsp;&nbsp;&nbsp;&nbsp;= Σ(k=0 to log₂n) [2^k × c × (log₂n - k)]<br>
+                                            &nbsp;&nbsp;&nbsp;&nbsp;≈ c × n × Σ(k=0 to log₂n) [(log₂n - k) / 2^k]<br>
+                                            &nbsp;&nbsp;&nbsp;&nbsp;≈ c × n × log₂(n)<br>
+                                            &nbsp;&nbsp;&nbsp;&nbsp;= (n-1)×c + n×c = Θ(n)
+                                        </div>
+                                        <div class="step-content">
+                                            <strong>With simplification c + c×log₂(n) = c×log₂(n):</strong><br>
+                                            The result simplifies to approximately n×log₂(n)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>Final Answer</h3>
+                                    <div class="complexity-badge">Θ(n log n)</div>
+                                    <p style="font-size: 1.3em; margin-top: 20px; color: #2d3748;">
+                                        We insert n elements, each costing log₂(n)<br>
+                                        Total: n × log₂(n) operations
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ T(n) = c×log₂(n) + 2T(n/2) pattern</li>
+                                        <li>✅ Tree has log₂(n) levels</li>
+                                        <li>✅ Each level does ≈ n×c work</li>
+                                        <li>✅ Total: n × log₂(n) = Θ(n log n)</li>
+                                    </ul>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(2); showExercise(3)">
+                                    Mark Complete & Next Part
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART 4 -->
+                <div class="exercise" id="exercise-3">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            Part 4: After Inserting 1000 Descending Elements
+                        </div>
+                        <div class="solve-area">
+                            <div class="warning-box">
+                                <div class="warning-title">Scenario</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    We inserted 1000 new elements into the tree: [n₁, n₂, n₃, ..., n₁₀₀₀]<br>
+                                    Where: n₁ > n₂ > n₃ > ... > n₁₀₀₀ (descending order)<br>
+                                    And: n₁ > maximum(T) (all new elements are larger than everything in tree)
+                                </p>
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">Questions to Answer:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Part (a):</strong> What is the new height of the tree?
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Part (b):</strong> Is the tree still balanced?
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Bonus:</strong> Explain what happens step-by-step
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Answer:</label>
+                                <textarea id="answer-3" placeholder="Part (a): New height
+Original height = 10
+After inserting 1000 elements in descending order...
+New height = ?
+
+Part (b): Is it balanced?
+Answer: YES/NO because...
+
+Explanation:
+When we insert n₁ (largest), it goes...
+When we insert n₂, it goes..."></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(3, 1)">Hint 1: Where do they go?</button>
+                                <button class="btn btn-hint" onclick="showHint(3, 2)">Hint 2: Pattern</button>
+                                <button class="btn btn-hint" onclick="showHint(3, 3)">Hint 3: New height</button>
+                                <button class="btn" onclick="showSolution(3)">Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-3-1">
+                                <div class="hint-title">Where Do These Elements Go?</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Since n₁ > maximum(T):<br>
+                                    • n₁ is larger than EVERYTHING in the tree<br>
+                                    • BST property: larger values go RIGHT<br>
+                                    • n₁ will be inserted to the rightmost position<br><br>
+                                    
+                                    Since n₂ > n₃ > ... but all are < n₁:<br>
+                                    • n₂ is also larger than old maximum<br>
+                                    • But n₂ < n₁, so n₂ goes LEFT of n₁<br>
+                                    • Wait... let's think more carefully!
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-3-2">
+                                <div class="hint-title">The Descending Pattern</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Actually, ALL new elements are > maximum(T):<br>
+                                    • n₁₀₀₀ (smallest new) > maximum(T)<br>
+                                    • So they ALL go to the right side!<br><br>
+                                    
+                                    But they're in descending order n₁ > n₂ > ...<br>
+                                    • n₁ inserted first → goes right of max<br>
+                                    • n₂ inserted next → n₂ < n₁, so goes LEFT of n₁<br>
+                                    • n₃ inserted → n₃ < n₂, so goes LEFT of n₂<br>
+                                    • ...<br><br>
+                                    
+                                    This creates a <strong>left-skewed chain</strong>!
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-3-3">
+                                <div class="hint-title">Calculate New Height</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    <strong>Original tree:</strong><br>
+                                    • Height ≈ 10<br>
+                                    • 1000 nodes<br><br>
+                                    
+                                    <strong>After inserting 1000 descending elements:</strong><br>
+                                    • They form a chain of 1000 nodes<br>
+                                    • This chain adds to the rightmost path<br>
+                                    • New height = old height + chain length<br>
+                                    • New height ≈ 10 + 1000 = <strong>1010</strong><br><br>
+                                    
+                                    <strong>Balanced?</strong> NO!
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-3">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    Complete Solution (Teacher's Style)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Analyze the Insertion Pattern</div>
+                                        <div class="step-content">
+                                            <strong>Given:</strong><br>
+                                            • Original tree: 1000 elements, balanced, height ≈ 10<br>
+                                            • New elements: [n₁, n₂, ..., n₁₀₀₀] where n₁ > n₂ > ... > n₁₀₀₀<br>
+                                            • All new elements > maximum(T)<br><br>
+                                            
+                                            <strong>What happens:</strong><br>
+                                            1. n₁ (largest new) is inserted → goes to right of current maximum<br>
+                                            2. n₂ is inserted → n₂ < n₁ but n₂ > old max → where does it go?<br><br>
+                                            
+                                            <strong>Key insight:</strong><br>
+                                            Since ALL new elements are > old maximum, they all belong on the RIGHT side.<br>
+                                            But since they're in descending order, they form a LEFT-leaning chain!
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Visual: What the Tree Looks Like</div>
+                                        <div class="tree-visualization">
+                                            <div class="bst-container" style="text-align: left;">
+                                                <div class="skewed-tree">
+                                                    <span style="color: #3ebd93;">Original Balanced Tree (height ~10)</span><br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;Root<br>
+                                                    &nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;\<br>
+                                                    &nbsp;...&nbsp;&nbsp;&nbsp;Max (old maximum)<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #fc8181;">n₁</span> ← largest new element<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #fc8181;">n₂</span> ← 2nd largest<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #fc8181;">n₃</span><br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/<br>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #fc8181;">n₁₀₀₀</span> ← smallest new<br>
+                                                </div>
+                                            </div>
+                                            <div class="tree-label" style="background: #fff5f5; color: #c53030; margin-top: 20px;">
+                                                <strong>Result: Right side becomes a long left-skewed chain!</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Calculate New Height</div>
+                                        <div class="step-content">
+                                            <strong>Height calculation:</strong><br><br>
+                                            
+                                            Original balanced tree:<br>
+                                            • Height from root to old max: ≈ 10<br><br>
+                                            
+                                            New chain of 1000 elements:<br>
+                                            • Forms a left-skewed path from n₁ down to n₁₀₀₀<br>
+                                            • Length: 1000 nodes<br><br>
+                                            
+                                            Total height:<br>
+                                            • Path from root → old max → n₁ → ... → n₁₀₀₀<br>
+                                            • ≈ 10 + 1000 = <strong>1010</strong>
+                                        </div>
+                                        <div class="formula-box">
+                                            New Height ≈ 10 + 1000 = 1010
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">4</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Is the Tree Still Balanced?</div>
+                                        <div class="step-content">
+                                            <strong>Answer: NO, the tree is NOT balanced!</strong><br><br>
+                                            
+                                            <strong>Reasoning:</strong><br>
+                                            A balanced tree should have height ≈ log₂(n)<br>
+                                            • Total nodes now: 1000 + 1000 = 2000<br>
+                                            • Expected height for balanced: log₂(2000) ≈ 11<br>
+                                            • Actual height: ≈ 1010<br><br>
+                                            
+                                            <strong>The tree is NOT balanced since all elements are inserted 
+                                            into the most right branch.</strong><br><br>
+                                            
+                                            The right subtree is MUCH deeper than the left subtree!
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>Final Answers</h3>
+                                    <div style="margin: 20px 0;">
+                                        <p style="font-size: 1.5em; margin: 10px 0;">
+                                            <strong>New Height:</strong> 
+                                            <span class="complexity-badge" style="font-size: 0.8em; background: linear-gradient(135deg, #fc8181 0%, #c53030 100%);">≈ 1010</span>
+                                        </p>
+                                        <p style="font-size: 1.5em; margin: 10px 0;">
+                                            <strong>Balanced?</strong> 
+                                            <span class="complexity-badge" style="font-size: 0.8em; background: linear-gradient(135deg, #fc8181 0%, #c53030 100%);">NO</span>
+                                        </p>
+                                    </div>
+                                    <p style="font-size: 1.2em; margin-top: 20px; color: #2d3748;">
+                                        As of 2000 total nodes, the tree is NOT balanced<br>
+                                        since all elements are inserted into the most right branch.
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ Inserting sorted (ascending/descending) data = BAD for BST</li>
+                                        <li>✅ Creates skewed tree (like linked list)</li>
+                                        <li>✅ Height degrades from log(n) to n</li>
+                                        <li>✅ Need rebalancing to restore efficiency!</li>
+                                    </ul>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(3); showExercise(4)">
+                                    Mark Complete & Next Part (Bonus)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART 5 BONUS -->
+                <div class="exercise" id="exercise-4">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            Part 5 (BONUS): Rebalancing the Tree
+                        </div>
+                        <div class="solve-area">
+                            <div class="note-box">
+                                <div class="note-title">The Challenge</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    You need to write an algorithm that transforms the unbalanced tree 
+                                    (from Part 4) into a balanced tree.<br><br>
+                                    
+                                    <strong>Given:</strong> Algo1(T, A) that transforms tree T into sorted array A<br>
+                                    <strong>Task:</strong> Use InsertBalanced and Algo1 to rebalance the tree
+                                </p>
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">What You Need:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Part (a):</strong> Write rebalancing algorithm (2-3 lines)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Part (b - Bonus):</strong> Write Algo1 (tree → array)
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Solution:</label>
+                                <textarea id="answer-4" placeholder="Part (a): Rebalancing algorithm (short!)
+RebalanceTree(T) {
+    // Step 1: Convert tree to sorted array
+    // Step 2: Create new empty tree
+    // Step 3: Use InsertBalanced on sorted array
+}
+
+Part (b): Tree to Array (Bonus)
+Algo1(T, A) {
+    // Hint: Use in-order traversal
+    // Visit left, process node, visit right
+}"></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(4, 1)">Hint 1: Strategy</button>
+                                <button class="btn btn-hint" onclick="showHint(4, 2)">Hint 2: Algorithm</button>
+                                <button class="btn btn-hint" onclick="showHint(4, 3)">Hint 3: In-order</button>
+                                <button class="btn" onclick="showSolution(4)">Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-4-1">
+                                <div class="hint-title">The Strategy</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Think about what we know:<br>
+                                    • InsertBalanced creates balanced tree FROM sorted array<br>
+                                    • Algo1 creates sorted array FROM tree<br><br>
+                                    
+                                    <strong>Strategy:</strong><br>
+                                    1. Use Algo1 to convert unbalanced tree → sorted array<br>
+                                    2. Create new empty tree<br>
+                                    3. Use InsertBalanced to build balanced tree from array<br><br>
+                                    
+                                    That's it! Just 3 simple steps!
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-4-2">
+                                <div class="hint-title">Writing the Algorithm</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    <strong>Rebalance algorithm:</strong><br>
+                                    <pre style="background: white; padding: 15px; border-radius: 8px;">
+RebalanceTree(T) {
+    A = new array[T.size]
+    Algo1(T, A)              // Tree → Array
+    T = new empty tree
+    InsertBalanced(T, A, 1, A.length)
+    return T
+}</pre>
+                                    
+                                    That's the complete rebalancing algorithm!<br>
+                                    Only 4-5 lines!
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-4-3">
+                                <div class="hint-title">In-Order Traversal for Algo1</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    <strong>Key insight:</strong> In-order traversal of BST gives sorted sequence!<br><br>
+                                    
+                                    In-order means: Left → Node → Right<br><br>
+                                    
+                                    <pre style="background: white; padding: 15px; border-radius: 8px;">
+InOrderTraversal(node, A, index) {
+    if node == null
+        return
+    
+    InOrderTraversal(node.left, A, index)
+    A[index] = node.value
+    index++
+    InOrderTraversal(node.right, A, index)
+}</pre>
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-4">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    Complete Solution (Teacher's Style)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">a</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Part (a): Rebalancing Algorithm</div>
+                                        <div class="step-content">
+                                            <strong>Strategy:</strong> Convert tree → sorted array → balanced tree<br><br>
+                                        </div>
+                                        <div class="code-block" style="font-size: 1em;">
+<span class="keyword">RebalanceTree</span>(T) {
+    A = <span class="keyword">new array</span>[T.size]
+    <span class="keyword">Algo1</span>(T, A)  <span class="comment">// Convert tree to sorted array</span>
+    T = <span class="keyword">new empty tree</span>
+    <span class="keyword">InsertBalanced</span>(T, A, <span class="number">1</span>, A.length)
+    <span class="keyword">return</span> T
+}
+                                        </div>
+                                        <div class="step-content">
+                                            <strong>That's it!</strong> Just 3 operations:<br>
+                                            1. Algo1(T, A) - extracts elements in sorted order<br>
+                                            2. Create new empty tree<br>
+                                            3. InsertBalanced - rebuilds as balanced tree<br><br>
+                                            
+                                            <strong>Complexity:</strong> Θ(n) + Θ(n log n) = Θ(n log n)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">b</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Part (b - Bonus): Tree to Array Algorithm</div>
+                                        <div class="step-content">
+                                            <strong>Key insight:</strong> In-order traversal of BST produces sorted array!<br><br>
+                                            
+                                            <strong>In-order means:</strong> Process Left → Node → Right<br>
+                                        </div>
+                                        <div class="code-block" style="font-size: 1em;">
+<span class="keyword">Algo1</span>(T, A) {
+    index = <span class="number">0</span>
+    <span class="keyword">InOrderTraversal</span>(T.root, A, index)
+}
+
+<span class="keyword">InOrderTraversal</span>(node, A, index) {
+    <span class="keyword">if</span> node == <span class="keyword">null</span>
+        <span class="keyword">return</span>
+    
+    <span class="comment">// Visit left subtree first</span>
+    <span class="keyword">InOrderTraversal</span>(node.left, A, index)
+    
+    <span class="comment">// Process current node</span>
+    A[index] = node.value
+    index++
+    
+    <span class="comment">// Visit right subtree</span>
+    <span class="keyword">InOrderTraversal</span>(node.right, A, index)
+}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Visual: How In-Order Traversal Works</div>
+                                        <div class="tree-visualization">
+                                            <div style="text-align: center; font-family: monospace; font-size: 1.3em; color: #667eea; margin: 20px 0;">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4<br>
+                                                &nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;\<br>
+                                                &nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6<br>
+                                                &nbsp;&nbsp;/&nbsp;\&nbsp;&nbsp;/&nbsp;\<br>
+                                                &nbsp;1&nbsp;&nbsp;3&nbsp;5&nbsp;&nbsp;7
+                                            </div>
+                                            <div class="tree-label">In-Order Traversal Order:</div>
+                                            <div style="margin: 20px 0; text-align: center;">
+                                                <div class="array-visualization">
+                                                    <div class="array-element">1</div>
+                                                    <div class="array-element">2</div>
+                                                    <div class="array-element">3</div>
+                                                    <div class="array-element highlight">4</div>
+                                                    <div class="array-element">5</div>
+                                                    <div class="array-element">6</div>
+                                                    <div class="array-element">7</div>
+                                                </div>
+                                            </div>
+                                            <div class="tree-label" style="background: #3ebd93; color: white;">
+                                                <strong>Result: Sorted Array [1, 2, 3, 4, 5, 6, 7]</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>Complete Solution</h3>
+                                    <p style="font-size: 1.3em; color: #2d3748; text-align: left;">
+                                        <strong>Rebalance (2-3 lines):</strong><br>
+                                        Algo1(T, A);<br>
+                                        T = new_empty_tree();<br>
+                                        InsertBalanced(T, A, 1, A.length);<br><br>
+                                        
+                                        <strong>Complexity:</strong> <span class="complexity-badge" style="font-size: 0.6em;">Θ(n log n)</span>
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ In-order traversal of BST produces sorted array</li>
+                                        <li>✅ Can rebuild balanced tree from sorted array</li>
+                                        <li>✅ Rebalancing is simple: tree → array → balanced tree</li>
+                                        <li>✅ Total complexity: Θ(n log n)</li>
+                                    </ul>
+                                </div>
+
+                                <div class="note-box">
+                                    <div class="note-title">Why This Works</div>
+                                    <p style="font-size: 1.1em; line-height: 1.8;">
+                                        In-order traversal visits nodes in sorted order because:<br>
+                                        • BST property: left < node < right<br>
+                                        • In-order processes: left, then node, then right<br>
+                                        • This naturally gives ascending order!<br><br>
+                                        
+                                        Then InsertBalanced takes this sorted array and builds a perfectly balanced tree!
+                                    </p>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(4); showCongrats()">
+                                    🎉 Complete Section III!
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REFERENCE VIEW -->
+            <div class="view" id="reference-view">
+                <h2 style="color: #667eea; font-size: 2.5em; margin-bottom: 30px;">
+                    Quick Reference: BST Concepts
+                </h2>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">Key Formulas</h3>
+                    
+                    <div class="formula-box" style="text-align: left; font-size: 1.2em;">
+                        <strong>Balanced Tree Height:</strong><br>
+                        h = ⌈log₂(n+1)⌉<br><br>
+                        
+                        <strong>Maximum nodes at height h:</strong><br>
+                        max_nodes = 2^h - 1<br><br>
+                        
+                        <strong>Minimum nodes at height h:</strong><br>
+                        min_nodes = h + 1 (for skewed tree)<br><br>
+                        
+                        <strong>InsertBalanced Complexity:</strong><br>
+                        T(n) = log₂(n)×c + 2T(n/2) = Θ(n log n)
+                    </div>
+                </div>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">BST Operations Complexity</h3>
+                    
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Operation</th>
+                                <th>Balanced Tree</th>
+                                <th>Skewed Tree</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Search</strong></td>
+                                <td>Θ(log n)</td>
+                                <td>Θ(n)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Insert</strong></td>
+                                <td>Θ(log n)</td>
+                                <td>Θ(n)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Delete</strong></td>
+                                <td>Θ(log n)</td>
+                                <td>Θ(n)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Find Min/Max</strong></td>
+                                <td>Θ(log n)</td>
+                                <td>Θ(n)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>In-order Traversal</strong></td>
+                                <td>Θ(n)</td>
+                                <td>Θ(n)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">Important Concepts</h3>
+                    
+                    <div class="method-step">
+                        <div class="method-title">BST Property</div>
+                        <div class="method-content">
+                            For every node:<br>
+                            • All values in left subtree &lt; node value<br>
+                            • All values in right subtree &gt; node value<br>
+                            • This property holds recursively for all subtrees
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <div class="method-title">In-Order Traversal</div>
+                        <div class="method-content">
+                            Visit order: Left → Node → Right<br>
+                            Result: Nodes visited in sorted (ascending) order<br>
+                            This is WHY in-order traversal is useful for BSTs!
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <div class="method-title">When Trees Become Unbalanced</div>
+                        <div class="method-content">
+                            Inserting sorted data (ascending or descending) creates skewed tree:<br>
+                            • [1,2,3,4,5] → right-skewed chain<br>
+                            • [5,4,3,2,1] → left-skewed chain<br>
+                            • Both degrade to Θ(n) operations!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="key-insight">
+                    <div class="key-insight-title">Exam Success Checklist:</div>
+                    <div class="checklist">
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Understand InsertBalanced chooses middle element
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Know height formula: h = ⌈log₂(n+1)⌉
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Can analyze InsertBalanced complexity
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Understand what makes tree unbalanced
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Know rebalancing strategy (tree → array → tree)
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Remember in-order traversal gives sorted array
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let completedExercises = [false, false, false, false, false];
+        let currentView = 'methodology';
+        let currentExercise = 0;
+
+        function showView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(viewName + '-view').classList.add('active');
+            const tabs = document.querySelectorAll('.tab');
+            tabs[viewName === 'methodology' ? 0 : viewName === 'practice' ? 1 : 2].classList.add('active');
+            
+            currentView = viewName;
+        }
+
+        function showExercise(index) {
+            document.querySelectorAll('.exercise').forEach(e => e.classList.remove('active'));
+            document.querySelectorAll('.exercise-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('exercise-' + index).classList.add('active');
+            document.querySelectorAll('.exercise-btn')[index].classList.add('active');
+            
+            currentExercise = index;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleCheck(element) {
+            element.classList.toggle('checked');
+        }
+
+        function showHint(exerciseId, hintNumber) {
+            const hintId = 'hint-' + exerciseId + '-' + hintNumber;
+            const hint = document.getElementById(hintId);
+            if (hint.style.display === 'none' || hint.style.display === '') {
+                hint.style.display = 'block';
+            } else {
+                hint.style.display = 'none';
+            }
+        }
+
+        function showSolution(exerciseId) {
+            const solution = document.getElementById('solution-' + exerciseId);
+            solution.classList.add('show');
+            solution.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function markComplete(exerciseId) {
+            completedExercises[exerciseId] = true;
+            document.querySelectorAll('.exercise-btn')[exerciseId].classList.add('completed');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const completed = completedExercises.filter(x => x).length;
+            const total = completedExercises.length;
+            const percentage = Math.round((completed / total) * 100);
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = percentage + '% Complete (' + completed + '/' + total + ')';
+        }
+
+        function showCongrats() {
+            alert('🎉 CONGRATULATIONS! You\'ve Mastered Section III!\n\n' +
+                  'You now deeply understand Binary Search Trees:\n\n' +
+                  '✅ How InsertBalanced creates balanced trees\n' +
+                  '✅ Height calculations and balance analysis\n' +
+                  '✅ Complexity analysis (Θ(n log n))\n' +
+                  '✅ What causes trees to become unbalanced\n' +
+                  '✅ How to rebalance trees efficiently\n\n' +
+                  'Combined with Sections I & II, you\'ve mastered ALL exam topics!\n\n' +
+                  'YOU ARE READY FOR THE EXAM! 🚀💯');
+            
+            completedExercises = [true, true, true, true, true];
+            document.querySelectorAll('.exercise-btn').forEach(btn => btn.classList.add('completed'));
+            updateProgress();
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>

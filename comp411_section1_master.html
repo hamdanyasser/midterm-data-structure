@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COMP411 - Section I: Master Loop Complexity</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .header p {
+            font-size: 1.4em;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        .progress-section {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3ebd93 0%, #00d2ff 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 180px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+        }
+
+        .tab-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .tab-subtitle {
+            font-size: 0.9em;
+            color: #718096;
+        }
+
+        .content {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            min-height: 800px;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .methodology-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .method-step {
+            background: white;
+            padding: 25px;
+            margin: 15px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .method-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 15px;
+        }
+
+        .method-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .method-content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #4a5568;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 30px;
+            border-radius: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.2em;
+            line-height: 2;
+            margin: 25px 0;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .keyword { color: #f093fb; font-weight: bold; }
+        .variable { color: #4facfe; }
+        .number { color: #3ebd93; }
+        .comment { color: #90cdf4; font-style: italic; }
+
+        .problem-section {
+            margin: 30px 0;
+        }
+
+        .problem-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px 12px 0 0;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .solve-area {
+            background: #f7fafc;
+            padding: 30px;
+            border-radius: 0 0 12px 12px;
+            border: 3px solid #667eea;
+            border-top: none;
+        }
+
+        .hint-box {
+            background: #fff5e6;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .hint-title {
+            font-weight: bold;
+            color: #e65100;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .interactive-input {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-label {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-family: 'Courier New', Courier, monospace;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #90cdf4 0%, #4facfe 100%);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+        }
+
+        .solution-panel {
+            display: none;
+            background: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 3px solid #3ebd93;
+            animation: slideDown 0.5s ease;
+        }
+
+        .solution-panel.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 5000px;
+            }
+        }
+
+        .step {
+            background: #f7fafc;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-right: 15px;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .step-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        .step-content {
+            font-size: 1.15em;
+            line-height: 2;
+            color: #4a5568;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.4em;
+            text-align: center;
+            border: 2px solid #667eea;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .answer-box {
+            background: linear-gradient(135deg, rgba(62, 189, 147, 0.2) 0%, rgba(0, 210, 255, 0.2) 100%);
+            padding: 35px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 4px solid #3ebd93;
+            text-align: center;
+        }
+
+        .answer-box h3 {
+            color: #3ebd93;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .complexity-badge {
+            display: inline-block;
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #3ebd93 0%, #00d2ff 100%);
+            color: white;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.8em;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(62, 189, 147, 0.4);
+        }
+
+        .visualization {
+            background: #f7fafc;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 25px 0;
+            min-height: 200px;
+        }
+
+        .viz-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .loop-display {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .loop-header {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .iteration-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .iteration-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .iteration-box:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .table th, .table td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 1.1em;
+        }
+
+        .table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background: #f7fafc;
+        }
+
+        .note-box {
+            background: #e6f7ff;
+            border-left: 4px solid #1890ff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .note-title {
+            font-weight: bold;
+            color: #0050b3;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .warning-box {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .warning-title {
+            font-weight: bold;
+            color: #c53030;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .key-insight {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.2) 0%, rgba(79, 172, 254, 0.2) 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 2px solid #f093fb;
+        }
+
+        .key-insight-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .comparison-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .correct {
+            border: 3px solid #3ebd93;
+        }
+
+        .incorrect {
+            border: 3px solid #fc8181;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                min-width: 100%;
+            }
+        }
+
+        .exercise-nav {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .exercise-btn {
+            padding: 15px 25px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .exercise-btn:hover {
+            background: #f7fafc;
+            transform: scale(1.05);
+        }
+
+        .exercise-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .exercise-btn.completed {
+            background: linear-gradient(135deg, #3ebd93 0%, #00d2ff 100%);
+            color: white;
+            border-color: #3ebd93;
+        }
+
+        .exercise {
+            display: none;
+        }
+
+        .exercise.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .checklist {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .checklist-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #e2e8f0;
+            background: #f7fafc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item:hover {
+            background: #edf2f7;
+        }
+
+        .checklist-item.checked {
+            border-left-color: #3ebd93;
+            background: #e6fffa;
+        }
+
+        .checkbox {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            margin-right: 15px;
+            vertical-align: middle;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item.checked .checkbox {
+            background: #3ebd93;
+            border-color: #3ebd93;
+        }
+
+        .checklist-item.checked .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Master Loop Complexity Analysis</h1>
+            <p>Section I: Complete Understanding • Guaranteed Full Grade</p>
+            <p style="font-size: 1.1em; color: #667eea; margin-top: 10px;">
+                Follow Your Teacher's Exact Method • Solve First • Learn Deeply
+            </p>
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%;">
+                        <span id="progressText">0% Complete</span>
+                    </div>
+                </div>
+                <p style="color: white; font-weight: bold;">Complete all exercises to master this topic!</p>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showView('methodology')">
+                <div class="tab-title">📚 Methodology</div>
+                <div class="tab-subtitle">Learn the method first</div>
+            </div>
+            <div class="tab" onclick="showView('practice')">
+                <div class="tab-title">💪 Practice Problems</div>
+                <div class="tab-subtitle">Solve 5 exercises</div>
+            </div>
+            <div class="tab" onclick="showView('reference')">
+                <div class="tab-title">📖 Quick Reference</div>
+                <div class="tab-subtitle">Cheat sheet</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- METHODOLOGY VIEW -->
+            <div class="view active" id="methodology-view">
+                <h2 style="color: #667eea; font-size: 2.5em; margin-bottom: 30px;">
+                    🎓 Your Teacher's Method: Step-by-Step Approach
+                </h2>
+
+                <div class="key-insight">
+                    <div class="key-insight-title">🔑 The Key to Success:</div>
+                    <p style="font-size: 1.2em; line-height: 1.8;">
+                        Loop complexity analysis follows a <strong>systematic 4-step process</strong>. 
+                        Master this process, and you'll solve EVERY problem correctly. Your teacher uses this exact approach!
+                    </p>
+                </div>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">The 4-Step Method</h3>
+
+                    <div class="method-step">
+                        <span class="method-number">1</span>
+                        <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                            <div class="method-title">Identify Loop Type & Count Iterations</div>
+                            <div class="method-content">
+                                <strong>Ask yourself:</strong>
+                                <ul style="margin: 15px 0; padding-left: 40px; line-height: 2;">
+                                    <li><strong>Linear increment?</strong> (i++, i = i+1) → Count: end - start + 1</li>
+                                    <li><strong>Exponential growth?</strong> (i = i*2, i = i*3) → Count: log<sub>base</sub>(n)</li>
+                                    <li><strong>Loop variable modified inside?</strong> → Trace carefully!</li>
+                                </ul>
+                                <div class="formula-box" style="font-size: 1.2em; text-align: left;">
+                                    <strong>Linear:</strong> i = 1, 2, 3, ..., n → n iterations<br>
+                                    <strong>Exponential:</strong> i = 1, 2, 4, 8, ..., 2<sup>k</sup> ≤ n → log₂(n) iterations
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <span class="method-number">2</span>
+                        <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                            <div class="method-title">Analyze Each Nested Level Separately</div>
+                            <div class="method-content">
+                                <strong>Work from outer to inner:</strong>
+                                <ul style="margin: 15px 0; padding-left: 40px; line-height: 2;">
+                                    <li>First, count <strong>outer loop</strong> iterations</li>
+                                    <li>Then, count <strong>inner loop</strong> iterations <em>for each outer iteration</em></li>
+                                    <li>For triple-nested, repeat for third level</li>
+                                </ul>
+                                <div class="note-box">
+                                    <div class="note-title">💡 Teacher's Notation:</div>
+                                    <strong>ℓ</strong> (script-L) = current iteration variable<br>
+                                    <strong>k</strong> = iteration counter<br>
+                                    <strong>c</strong> = constant work per operation
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <span class="method-number">3</span>
+                        <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                            <div class="method-title">Write the Recurrence/Formula</div>
+                            <div class="method-content">
+                                <strong>Use teacher's notation:</strong>
+                                <div class="formula-box" style="text-align: left; font-size: 1.1em;">
+                                    T(n) = (outer iterations) × (inner iterations) × c<br><br>
+                                    <strong>Example:</strong><br>
+                                    Outer: n/4 iterations<br>
+                                    Inner: 100 iterations<br>
+                                    T(n) = (n/4) × 100 × c = 25n × c
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <span class="method-number">4</span>
+                        <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                            <div class="method-title">Simplify to Big-Theta Θ()</div>
+                            <div class="method-content">
+                                <strong>Simplification rules:</strong>
+                                <ul style="margin: 15px 0; padding-left: 40px; line-height: 2;">
+                                    <li>Drop constants: 25n × c → <strong>n</strong></li>
+                                    <li>Drop lower-order terms: n² + n + 5 → <strong>n²</strong></li>
+                                    <li>Keep dominant term: n log n dominates n</li>
+                                </ul>
+                                <div class="formula-box" style="text-align: left;">
+                                    <strong>Common Results:</strong><br>
+                                    Θ(1) &lt; Θ(log n) &lt; Θ(n) &lt; Θ(n log n) &lt; Θ(n²) &lt; Θ(2ⁿ)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="key-insight">
+                    <div class="key-insight-title">⚠️ Common Mistakes to Avoid:</div>
+                    <div class="comparison-grid">
+                        <div class="comparison-box incorrect">
+                            <h4 style="color: #c53030; margin-bottom: 15px;">❌ Wrong Approach:</h4>
+                            <ul style="line-height: 2;">
+                                <li>Guessing the answer</li>
+                                <li>Forgetting to count all iterations</li>
+                                <li>Ignoring exponential growth</li>
+                                <li>Not showing work step-by-step</li>
+                            </ul>
+                        </div>
+                        <div class="comparison-box correct">
+                            <h4 style="color: #3ebd93; margin-bottom: 15px;">✅ Correct Approach:</h4>
+                            <ul style="line-height: 2;">
+                                <li>Follow 4-step method every time</li>
+                                <li>Count iterations systematically</li>
+                                <li>Show all intermediate steps</li>
+                                <li>Write clear formulas</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 40px;">
+                    <button class="btn" onclick="showView('practice')" style="font-size: 1.3em; padding: 20px 50px;">
+                        Start Practice Problems →
+                    </button>
+                </div>
+            </div>
+
+            <!-- PRACTICE VIEW -->
+            <div class="view" id="practice-view">
+                <h2 style="color: #667eea; font-size: 2.5em; margin-bottom: 20px;">
+                    💪 Practice Problems - Solve First!
+                </h2>
+
+                <p style="font-size: 1.3em; line-height: 1.8; margin-bottom: 30px; color: #4a5568;">
+                    Each problem follows your teacher's style. <strong>Try solving first</strong>, use hints if needed, 
+                    then check the detailed solution. Complete all 5 to master this topic!
+                </p>
+
+                <div class="exercise-nav">
+                    <button class="exercise-btn active" onclick="showExercise(0)">Exercise 1</button>
+                    <button class="exercise-btn" onclick="showExercise(1)">Exercise 2</button>
+                    <button class="exercise-btn" onclick="showExercise(2)">Exercise 3</button>
+                    <button class="exercise-btn" onclick="showExercise(3)">Exercise 4</button>
+                    <button class="exercise-btn" onclick="showExercise(4)">Exercise 5</button>
+                </div>
+
+                <!-- EXERCISE 1 -->
+                <div class="exercise active" id="exercise-0">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            📝 Exercise 1: Simple Nested Loop (n/4 × 100)
+                        </div>
+                        <div class="solve-area">
+                            <div class="code-block">
+<span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">i</span> = <span class="number">1</span>; <span class="variable">i</span> &lt;= <span class="variable">n</span>/<span class="number">4</span>; <span class="variable">i</span>++) {
+    <span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">j</span> = <span class="number">1</span>; <span class="variable">j</span> &lt;= <span class="number">100</span>; <span class="variable">j</span>++) {
+        <span class="comment">// Some constant work</span>
+    }
+}
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">✓ Your Analysis Checklist:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 1:</strong> Identified outer loop type and iterations
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 2:</strong> Counted inner loop iterations
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 3:</strong> Wrote T(n) formula
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 4:</strong> Simplified to Big-Theta
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Answer (Write step-by-step):</label>
+                                <textarea id="answer-0" placeholder="Step 1: Outer loop runs from i = 1 to i = n/4...
+Step 2: Inner loop runs from j = 1 to j = 100...
+Step 3: T(n) = ...
+Step 4: Therefore, Θ(...)
+
+Write your full solution here!"></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(0, 1)">💡 Hint 1: Outer Loop</button>
+                                <button class="btn btn-hint" onclick="showHint(0, 2)">💡 Hint 2: Inner Loop</button>
+                                <button class="btn btn-hint" onclick="showHint(0, 3)">💡 Hint 3: Formula</button>
+                                <button class="btn" onclick="showSolution(0)">✅ Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-0-1" style="display: none;">
+                                <div class="hint-title">💡 Hint 1: Analyzing the Outer Loop</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    The outer loop variable <code>i</code> goes from 1 to n/4 with increment i++.<br>
+                                    This is <strong>linear growth</strong>.<br>
+                                    How many values does i take? Count: 1, 2, 3, 4, ..., n/4<br>
+                                    <strong>Answer:</strong> n/4 iterations
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-0-2" style="display: none;">
+                                <div class="hint-title">💡 Hint 2: Analyzing the Inner Loop</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    The inner loop variable <code>j</code> goes from 1 to 100 with increment j++.<br>
+                                    This is also <strong>linear growth</strong>, but with a <strong>constant upper bound</strong>.<br>
+                                    How many times does this run for <em>each</em> outer loop iteration?<br>
+                                    <strong>Answer:</strong> 100 iterations (constant, not dependent on n)
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-0-3" style="display: none;">
+                                <div class="hint-title">💡 Hint 3: Writing the Formula</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Total work = (outer iterations) × (inner iterations) × (constant work)<br>
+                                    T(n) = (n/4) × 100 × c<br>
+                                    T(n) = 25n × c<br>
+                                    In Big-Theta, we drop the constant 25 and c.<br>
+                                    <strong>Final Answer:</strong> Θ(n)
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-0">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    ✅ Complete Solution (Teacher's Method)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Analyze Outer Loop</div>
+                                        <div class="step-content">
+                                            <strong>Given:</strong> <code>for (int i = 1; i &lt;= n/4; i++)</code><br><br>
+                                            Loop variable: <strong>i</strong><br>
+                                            Start: i = 1<br>
+                                            End: i = n/4<br>
+                                            Increment: i++ (linear, +1 each time)<br><br>
+                                            
+                                            <strong>Values i takes:</strong> 1, 2, 3, 4, ..., n/4
+                                        </div>
+                                        <div class="formula-box">
+                                            Number of iterations = n/4
+                                        </div>
+                                        <div class="visualization">
+                                            <div class="viz-title">Outer Loop Visualization:</div>
+                                            <div class="loop-display">
+                                                <div class="loop-header">i values (for n = 20):</div>
+                                                <div class="iteration-grid">
+                                                    <div class="iteration-box">1</div>
+                                                    <div class="iteration-box">2</div>
+                                                    <div class="iteration-box">3</div>
+                                                    <div class="iteration-box">4</div>
+                                                    <div class="iteration-box">5</div>
+                                                </div>
+                                                <p style="margin-top: 15px; text-align: center; color: #667eea; font-weight: bold;">
+                                                    5 iterations total (20/4 = 5)
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Analyze Inner Loop</div>
+                                        <div class="step-content">
+                                            <strong>Given:</strong> <code>for (int j = 1; j &lt;= 100; j++)</code><br><br>
+                                            Loop variable: <strong>j</strong><br>
+                                            Start: j = 1<br>
+                                            End: j = 100<br>
+                                            Increment: j++ (linear, +1 each time)<br><br>
+                                            
+                                            <strong>Values j takes:</strong> 1, 2, 3, ..., 100<br><br>
+                                            
+                                            <strong>Important:</strong> This runs 100 times <em>for each outer iteration</em>
+                                        </div>
+                                        <div class="formula-box">
+                                            Number of iterations = 100 (constant, Θ(1))
+                                        </div>
+                                        <div class="note-box">
+                                            <div class="note-title">📌 Key Insight:</div>
+                                            The inner loop bound (100) does <strong>not depend on n</strong>, so it's considered constant!
+                                            Even though it runs 100 times, in Big-Theta notation this is Θ(1).
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Calculate Total Complexity</div>
+                                        <div class="step-content">
+                                            <strong>Teacher's notation:</strong><br>
+                                            T(n) = c(n/4, 1) + 100 × c(n/4, 1) = Θ(n)<br><br>
+                                            
+                                            <strong>Expanded explanation:</strong><br>
+                                            • Outer loop runs: n/4 times<br>
+                                            • For each outer iteration, inner loop runs: 100 times<br>
+                                            • Each innermost operation costs: c (constant)<br><br>
+                                            
+                                            Total operations = (n/4) × 100 × c
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = (n/4) × 100 × c<br>
+                                            T(n) = 25n × c<br>
+                                            T(n) = 25nc
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">4</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Simplify to Big-Theta Θ()</div>
+                                        <div class="step-content">
+                                            From T(n) = 25nc, we simplify:<br><br>
+                                            <strong>Step 1:</strong> Drop the constant coefficient 25<br>
+                                            25nc → nc<br><br>
+                                            
+                                            <strong>Step 2:</strong> Drop the constant c<br>
+                                            nc → n<br><br>
+                                            
+                                            <strong>Reasoning:</strong> In asymptotic analysis, we only care about how 
+                                            the function grows as n gets large. Constant factors don't change the growth rate.
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = 25nc = Θ(n)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>🎯 Final Answer</h3>
+                                    <div class="complexity-badge">Θ(n)</div>
+                                    <p style="font-size: 1.3em; margin-top: 20px; color: #2d3748;">
+                                        Linear complexity - the algorithm's running time grows linearly with n
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">🎓 What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ How to count linear loop iterations (start to end)</li>
+                                        <li>✅ Constant inner loops are Θ(1) regardless of their value</li>
+                                        <li>✅ Multiply outer × inner to get total operations</li>
+                                        <li>✅ Drop constant coefficients in Big-Theta</li>
+                                    </ul>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(0); showExercise(1)">
+                                    ✅ Mark Complete & Next Exercise →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXERCISE 2 -->
+                <div class="exercise" id="exercise-1">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            📝 Exercise 2: Exponential Growth (i = i * 2)
+                        </div>
+                        <div class="solve-area">
+                            <div class="code-block">
+<span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">i</span> = <span class="number">1</span>; <span class="variable">i</span> &lt;= <span class="variable">n</span>; ) {
+    <span class="variable">i</span> = <span class="variable">i</span> * <span class="number">2</span>;
+}
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">✓ Your Analysis Checklist:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 1:</strong> Recognized exponential growth pattern
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 2:</strong> Traced i values (1, 2, 4, 8, ...)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 3:</strong> Found relationship with log
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 4:</strong> Wrote final answer Θ(log n)
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Answer:</label>
+                                <textarea id="answer-1" placeholder="Step 1: i doubles each time, so i = 1, 2, 4, 8, ...
+Step 2: i = 2^k where k is the iteration number...
+Step 3: ...
+Step 4: Therefore, Θ(...)"></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(1, 1)">💡 Hint 1: Pattern</button>
+                                <button class="btn btn-hint" onclick="showHint(1, 2)">💡 Hint 2: When stops?</button>
+                                <button class="btn btn-hint" onclick="showHint(1, 3)">💡 Hint 3: Logarithm</button>
+                                <button class="btn" onclick="showSolution(1)">✅ Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-1-1" style="display: none;">
+                                <div class="hint-title">💡 Hint 1: Identify the Pattern</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Watch how i changes:<br>
+                                    • Start: i = 1<br>
+                                    • After 1st iteration: i = 1 × 2 = 2<br>
+                                    • After 2nd iteration: i = 2 × 2 = 4<br>
+                                    • After 3rd iteration: i = 4 × 2 = 8<br>
+                                    • After 4th iteration: i = 8 × 2 = 16<br><br>
+                                    Pattern: i = 2<sup>k</sup> where k is the iteration number!
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-1-2" style="display: none;">
+                                <div class="hint-title">💡 Hint 2: When Does the Loop Stop?</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Loop continues while i ≤ n<br>
+                                    Loop stops when i > n<br><br>
+                                    Since i = 2<sup>k</sup>, the loop stops when:<br>
+                                    2<sup>k</sup> > n<br><br>
+                                    So we need to find k such that 2<sup>k</sup> ≈ n
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-1-3" style="display: none;">
+                                <div class="hint-title">💡 Hint 3: Using Logarithms</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    From 2<sup>k</sup> = n, we solve for k:<br>
+                                    Take log₂ of both sides:<br>
+                                    log₂(2<sup>k</sup>) = log₂(n)<br>
+                                    k = log₂(n)<br><br>
+                                    So the loop runs approximately <strong>log₂(n)</strong> times!<br>
+                                    <strong>Answer: Θ(log n)</strong>
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-1">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    ✅ Complete Solution (Teacher's Method)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Track Loop Progression</div>
+                                        <div class="step-content">
+                                            <strong>Given:</strong> <code>i = i * 2</code> (exponential growth)<br><br>
+                                            Let's trace the values of i:
+                                        </div>
+                                        <div class="visualization">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Iteration (k)</th>
+                                                        <th>Value of i</th>
+                                                        <th>As Power of 2</th>
+                                                        <th>Condition (i ≤ n)?</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr><td>0 (start)</td><td>1</td><td>2⁰</td><td>✓ Continue</td></tr>
+                                                    <tr><td>1</td><td>2</td><td>2¹</td><td>✓ Continue</td></tr>
+                                                    <tr><td>2</td><td>4</td><td>2²</td><td>✓ Continue</td></tr>
+                                                    <tr><td>3</td><td>8</td><td>2³</td><td>✓ Continue</td></tr>
+                                                    <tr><td>4</td><td>16</td><td>2⁴</td><td>✓ Continue</td></tr>
+                                                    <tr><td>...</td><td>...</td><td>...</td><td>...</td></tr>
+                                                    <tr><td>k</td><td>2<sup>k</sup></td><td>2<sup>k</sup></td><td>✓ while 2<sup>k</sup> ≤ n</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="formula-box">
+                                            i = 1, 2¹, 2², 2³, 2⁴, ..., 2<sup>k</sup> where 2<sup>k</sup> ≤ n
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Find Number of Iterations</div>
+                                        <div class="step-content">
+                                            Loop stops when i > n<br>
+                                            Since i = 2<sup>k</sup>, loop stops when 2<sup>k</sup> > n<br><br>
+                                            
+                                            <strong>Solving for k:</strong><br>
+                                            2<sup>k</sup> = n (approximately, when loop terminates)<br>
+                                            Taking log₂ of both sides:<br>
+                                            log₂(2<sup>k</sup>) = log₂(n)<br>
+                                            k × log₂(2) = log₂(n)<br>
+                                            k × 1 = log₂(n)<br>
+                                            k = log₂(n)
+                                        </div>
+                                        <div class="formula-box">
+                                            2<sup>k</sup> = n ⇒ k = log₂(n) ⇒ E = log₂(n)
+                                        </div>
+                                        <div class="note-box">
+                                            <div class="note-title">🎓 Teacher's Notation:</div>
+                                            E = number of iterations = log₂(n)<br>
+                                            This is <strong>exactly</strong> how your teacher writes it!
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Calculate Total Complexity</div>
+                                        <div class="step-content">
+                                            <strong>Teacher's formula:</strong><br>
+                                            T(n) = c × (number of iterations)<br>
+                                            T(n) = c × log₂(n)<br><br>
+                                            
+                                            Each iteration does constant work c, and there are log₂(n) iterations.
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = c × log₂(n) = Θ(log n)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>🎯 Final Answer</h3>
+                                    <div class="complexity-badge">Θ(log n)</div>
+                                    <p style="font-size: 1.3em; margin-top: 20px; color: #2d3748;">
+                                        Logarithmic complexity - extremely efficient!<br>
+                                        Doubling the input only adds one more iteration.
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">🎓 What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ Exponential growth (×2, ×3, etc.) leads to logarithmic time</li>
+                                        <li>✅ Pattern: i = 2<sup>k</sup> means k = log₂(n) iterations</li>
+                                        <li>✅ Use logarithms to solve exponential equations</li>
+                                        <li>✅ Θ(log n) is very fast - even for huge n!</li>
+                                    </ul>
+                                </div>
+
+                                <div class="warning-box">
+                                    <div class="warning-title">⚠️ Common Student Mistake:</div>
+                                    <p style="font-size: 1.1em; line-height: 1.8;">
+                                        Students sometimes think "i goes from 1 to n" means Θ(n) iterations.<br>
+                                        <strong>Wrong!</strong> The key is <em>how</em> i changes. Since i doubles, 
+                                        it reaches n much faster than linear increment.<br><br>
+                                        <strong>Remember:</strong> Exponential growth → Logarithmic time
+                                    </p>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(1); showExercise(2)">
+                                    ✅ Mark Complete & Next Exercise →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXERCISE 3 -->
+                <div class="exercise" id="exercise-2">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            📝 Exercise 3: Mixed Growth (n/2 iterations × log₃ n)
+                        </div>
+                        <div class="solve-area">
+                            <div class="code-block">
+<span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">i</span> = <span class="variable">n</span>/<span class="number">2</span>; <span class="variable">i</span> &lt;= <span class="variable">n</span>; <span class="variable">i</span>++) {
+    <span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">j</span> = <span class="number">1</span>; <span class="variable">j</span> &lt;= <span class="variable">n</span>; ) {
+        <span class="variable">j</span> = <span class="variable">j</span> * <span class="number">3</span>;
+    }
+}
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">✓ Your Analysis Checklist:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 1:</strong> Analyzed outer loop (linear from n/2 to n)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 2:</strong> Analyzed inner loop (exponential ×3)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 3:</strong> Multiplied: (n/2) × log₃(n)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 4:</strong> Simplified to Θ(n log n)
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Answer:</label>
+                                <textarea id="answer-2" placeholder="Step 1: Outer loop from i = n/2 to n...
+Step 2: Inner loop j = 1, 3, 9, 27, ...
+Step 3: ...
+Step 4: Therefore, Θ(...)"></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(2, 1)">💡 Hint 1: Outer</button>
+                                <button class="btn btn-hint" onclick="showHint(2, 2)">💡 Hint 2: Inner</button>
+                                <button class="btn btn-hint" onclick="showHint(2, 3)">💡 Hint 3: Multiply</button>
+                                <button class="btn" onclick="showSolution(2)">✅ Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-2-1" style="display: none;">
+                                <div class="hint-title">💡 Hint 1: Outer Loop Analysis</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Outer loop: <code>for (int i = n/2; i <= n; i++)</code><br><br>
+                                    i starts at n/2 and goes to n with increment +1<br>
+                                    How many values? n/2, n/2+1, n/2+2, ..., n<br>
+                                    Count: n - n/2 + 1 = n/2 + 1 ≈ n/2<br><br>
+                                    <strong>Result: Θ(n) iterations</strong> (the +1 and /2 don't matter in Big-Theta)
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-2-2" style="display: none;">
+                                <div class="hint-title">💡 Hint 2: Inner Loop Analysis</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Inner loop: <code>for (int j = 1; j <= n; ) { j = j * 3; }</code><br><br>
+                                    j triples each time: 1, 3, 9, 27, 81, ...<br>
+                                    Pattern: j = 3<sup>k</sup><br>
+                                    Stops when 3<sup>k</sup> > n<br>
+                                    So 3<sup>k</sup> = n ⇒ k = log₃(n)<br><br>
+                                    <strong>Result: log₃(n) iterations</strong><br>
+                                    (Note: log₃(n) = log₂(n) / log₂(3), so it's still Θ(log n))
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-2-3" style="display: none;">
+                                <div class="hint-title">💡 Hint 3: Total Complexity</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Total = Outer × Inner<br>
+                                    T(n) = (n/2) × log₃(n) × c<br><br>
+                                    Simplifying:<br>
+                                    • Drop the 1/2: (n/2) becomes n<br>
+                                    • log₃(n) is the same order as log₂(n), so we write log n<br>
+                                    • Drop constant c<br><br>
+                                    <strong>Final Answer: Θ(n log n)</strong>
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-2">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    ✅ Complete Solution (Teacher's Method)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Analyze Outer Loop</div>
+                                        <div class="step-content">
+                                            <strong>Given:</strong> <code>for (int i = n/2; i <= n; i++)</code><br><br>
+                                            Start: i = n/2<br>
+                                            End: i = n<br>
+                                            Increment: i++ (linear)<br><br>
+                                            
+                                            <strong>Count iterations:</strong><br>
+                                            From n/2 to n is: n - n/2 + 1 = n/2 + 1
+                                        </div>
+                                        <div class="formula-box">
+                                            Outer: n/2, n/2+1, ..., n ⇒ Θ(n)
+                                        </div>
+                                        <div class="note-box">
+                                            <div class="note-title">📌 Why Θ(n)?</div>
+                                            Even though it's n/2 + 1 iterations, we drop the constants in Big-Theta.<br>
+                                            n/2 and n grow at the same rate, so both are Θ(n).
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Analyze Inner Loop</div>
+                                        <div class="step-content">
+                                            <strong>Given:</strong> <code>for (int j = 1; j <= n; ) { j = j * 3; }</code><br><br>
+                                            j triples each iteration: j = 1, 3, 9, 27, 81, ...<br>
+                                            Pattern: j = 3<sup>k</sup> where k is iteration number<br>
+                                            Stops when 3<sup>k</sup> > n
+                                        </div>
+                                        <div class="formula-box">
+                                            3<sup>k</sup> = n ⇒ k = log₃(n)
+                                        </div>
+                                        <div class="visualization">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Iteration k</th>
+                                                        <th>Value of j</th>
+                                                        <th>As Power of 3</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr><td>0</td><td>1</td><td>3⁰</td></tr>
+                                                    <tr><td>1</td><td>3</td><td>3¹</td></tr>
+                                                    <tr><td>2</td><td>9</td><td>3²</td></tr>
+                                                    <tr><td>3</td><td>27</td><td>3³</td></tr>
+                                                    <tr><td>4</td><td>81</td><td>3⁴</td></tr>
+                                                    <tr><td>...</td><td>...</td><td>...</td></tr>
+                                                    <tr><td>log₃(n)</td><td>n</td><td>3^(log₃n)</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Calculate Total Complexity</div>
+                                        <div class="step-content">
+                                            <strong>Teacher's formula:</strong><br>
+                                            T(n) = c(n/4 + 1) + c(n/4, 1) × (log₃n + 1) = Θ(n log₃ n)<br><br>
+                                            
+                                            <strong>Simpler explanation:</strong><br>
+                                            Total = (Outer iterations) × (Inner iterations) × c<br>
+                                            T(n) = (n/2) × log₃(n) × c
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = (n/2) × log₃(n) × c<br>
+                                            T(n) = (n × log₃(n) × c) / 2
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">4</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Simplify to Big-Theta</div>
+                                        <div class="step-content">
+                                            From T(n) = (n × log₃(n) × c) / 2:<br><br>
+                                            
+                                            <strong>Step 1:</strong> Drop the constant 1/2<br>
+                                            (n × log₃(n) × c) / 2 → n × log₃(n) × c<br><br>
+                                            
+                                            <strong>Step 2:</strong> Drop constant c<br>
+                                            n × log₃(n) × c → n × log₃(n)<br><br>
+                                            
+                                            <strong>Step 3:</strong> Change of base (log₃ → log)<br>
+                                            log₃(n) = log₂(n) / log₂(3) ≈ log₂(n) / 1.585<br>
+                                            This is still Θ(log n), so we write log n
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = Θ(n log n)
+                                        </div>
+                                        <div class="note-box">
+                                            <div class="note-title">🎓 Log Base Doesn't Matter:</div>
+                                            In Big-Theta notation, log₂(n), log₃(n), log₁₀(n) are all Θ(log n).<br>
+                                            They differ only by a constant factor, which we drop!
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>🎯 Final Answer</h3>
+                                    <div class="complexity-badge">Θ(n log n)</div>
+                                    <p style="font-size: 1.3em; margin-top: 20px; color: #2d3748;">
+                                        Linearithmic complexity - common in efficient sorting algorithms!
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">🎓 What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ Linear outer loop × logarithmic inner loop = n log n</li>
+                                        <li>✅ Starting from n/2 instead of 1 doesn't change Θ(n)</li>
+                                        <li>✅ Base of logarithm doesn't matter in Big-Theta</li>
+                                        <li>✅ Θ(n log n) is the best we can do for comparison-based sorting</li>
+                                    </ul>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(2); showExercise(3)">
+                                    ✅ Mark Complete & Next Exercise →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXERCISE 4 -->
+                <div class="exercise" id="exercise-3">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            📝 Exercise 4: Triple Nested with Modified Variables (TRICKY!)
+                        </div>
+                        <div class="solve-area">
+                            <div class="code-block">
+<span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">i</span> = <span class="number">1</span>; <span class="variable">i</span> &lt;= <span class="variable">n</span>; ) {
+    <span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">j</span> = <span class="number">1</span>; <span class="variable">j</span> &lt;= <span class="variable">n</span>; ) {
+        <span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">k</span> = <span class="number">1</span>; <span class="variable">k</span> &lt;= <span class="variable">n</span>; ) {
+            <span class="variable">i</span> = <span class="variable">i</span> * <span class="number">2</span>;
+            <span class="variable">k</span> = <span class="variable">k</span> * <span class="number">2</span>;
+            <span class="variable">j</span>++;
+        }
+    }
+}
+                            </div>
+
+                            <div class="warning-box">
+                                <div class="warning-title">⚠️ This is a TRICKY problem!</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Notice that <strong>i is modified inside the innermost loop</strong>!<br>
+                                    This changes everything. Don't assume it's Θ(n³).<br>
+                                    Trace carefully what happens to i, j, and k.
+                                </p>
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">✓ Your Analysis Checklist:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Key insight:</strong> Recognized i is modified in innermost loop
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 1:</strong> Traced how k grows (doubles)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 2:</strong> Analyzed j growth (linear)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 3:</strong> Found how i limits total iterations
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 4:</strong> Calculated final answer Θ(n)
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Answer (This one is challenging!):</label>
+                                <textarea id="answer-3" placeholder="Key insight: i is doubled in the innermost loop...
+Step 1: For each j iteration, k runs...
+Step 2: But i also doubles, so...
+Step 3: ...
+Step 4: Therefore, Θ(...)"></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(3, 1)">💡 Hint 1: k loop</button>
+                                <button class="btn btn-hint" onclick="showHint(3, 2)">💡 Hint 2: i doubles!</button>
+                                <button class="btn btn-hint" onclick="showHint(3, 3)">💡 Hint 3: Total</button>
+                                <button class="btn" onclick="showSolution(3)">✅ Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-3-1" style="display: none;">
+                                <div class="hint-title">💡 Hint 1: The k Loop</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    For a given iteration of j and i:<br>
+                                    k starts at 1 and doubles: k = 1, 2, 4, 8, ...<br>
+                                    k runs log₂(n) times before exceeding n<br><br>
+                                    But here's the catch: <strong>i also doubles in this same loop!</strong>
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-3-2" style="display: none;">
+                                <div class="hint-title">💡 Hint 2: i Doubles Too!</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Every time k doubles, i ALSO doubles.<br>
+                                    So after log₂(n) iterations of the k loop, i has doubled log₂(n) times.<br>
+                                    This means i reaches n very quickly!<br><br>
+                                    For ℓ = 1 (first outer iteration):<br>
+                                    • j runs n times<br>
+                                    • But i doubles log₂(n) times total before reaching n<br>
+                                    • So outer loop terminates after i ≥ n
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-3-3" style="display: none;">
+                                <div class="hint-title">💡 Hint 3: Total Complexity</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Since i doubles each innermost iteration:<br>
+                                    • Total doublings of i needed: log₂(n)<br>
+                                    • j increments linearly: n times<br>
+                                    • But i limits how many full j cycles we can do<br><br>
+                                    Your teacher's analysis shows:<br>
+                                    T(n) = 3c + 2(n/log₂(n) + 1) + 2(n/log₂(n)) × (log₂(n) + 1) = Θ(n)<br><br>
+                                    <strong>Final Answer: Θ(n)</strong>
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-3">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    ✅ Complete Solution (Teacher's Method)
+                                </h3>
+
+                                <div class="warning-box">
+                                    <div class="warning-title">🚨 Critical Understanding:</div>
+                                    <p style="font-size: 1.2em; line-height: 1.8;">
+                                        This is one of the <strong>trickiest types</strong> of loop complexity problems!<br>
+                                        The key is that <strong>the outer loop variable is modified in the inner loop</strong>.<br>
+                                        This prevents the loops from running their "full course."
+                                    </p>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Key Observation</div>
+                                        <div class="step-content">
+                                            <strong>THREE things happen in the innermost loop:</strong><br>
+                                            1. i = i * 2 (i doubles)<br>
+                                            2. k = k * 2 (k doubles)<br>
+                                            3. j++ (j increments by 1)<br><br>
+                                            
+                                            This means:<br>
+                                            • <strong>i</strong> grows exponentially (doubles)<br>
+                                            • <strong>k</strong> grows exponentially (doubles)<br>
+                                            • <strong>j</strong> grows linearly (+1)
+                                        </div>
+                                        <div class="note-box">
+                                            <div class="note-title">📌 The Crucial Point:</div>
+                                            Since i doubles in the innermost loop, the outer loop (i ≤ n) 
+                                            will terminate much sooner than you might expect!
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Trace Execution Carefully</div>
+                                        <div class="step-content">
+                                            <strong>Let's use ℓ (script-L) for "iteration of outer i loop":</strong><br><br>
+                                            
+                                            <strong>For ℓ = 1:</strong> (i starts at 1)<br>
+                                            • j loop: j goes 1, 2, 3, ..., up to n<br>
+                                            • For each j: k loop runs, k = 1, 2, 4, 8, ... → log₂(n) times<br>
+                                            • <strong>But!</strong> Each time k doubles, i also doubles<br>
+                                            • After log₂(n) doublings, i reaches n and outer loop stops<br><br>
+                                            
+                                            <strong>Key insight:</strong><br>
+                                            j runs n times, but k only runs log₂(n) times for given ℓ
+                                        </div>
+                                        <div class="formula-box">
+                                            k = 1, 2, 4, ..., 2<sup>ℓ</sup> → ℓ = log₂(n) iterations<br>
+                                            For each k iteration, j++ happens once
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Calculate Total Operations</div>
+                                        <div class="step-content">
+                                            <strong>Teacher's detailed analysis:</strong><br><br>
+                                            
+                                            For ℓ = 1: k runs log₂(n) times<br>
+                                            j runs n times, but distributed across k iterations<br>
+                                            i doubles log₂(n) times total before reaching n<br><br>
+                                            
+                                            The outer loop (ℓ) effectively runs: n/log₂(n) times<br>
+                                            For each ℓ: inner operations are log₂(n)<br><br>
+                                            
+                                            <strong>Teacher's formula:</strong>
+                                        </div>
+                                        <div class="formula-box" style="font-size: 1.1em;">
+                                            T(n) = 3c + 2(n/log₂n + 1) + 2(n/log₂n) × (log₂n + 1)<br>
+                                            = 3c + 2n/log₂n + 2 + 2n + 2n/log₂n<br>
+                                            = 3c + 2n + 4n/log₂n + 2<br>
+                                            ≈ 2n (dominant term)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">4</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Simplify to Big-Theta</div>
+                                        <div class="step-content">
+                                            From the analysis above:<br>
+                                            T(n) ≈ 2n + (lower order terms)<br><br>
+                                            
+                                            In Big-Theta, we keep only the dominant term:<br>
+                                            2n → n<br><br>
+                                            
+                                            <strong>Why not Θ(n³)?</strong><br>
+                                            Because i doubling prevents the full n × n × n iterations!
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = Θ(n)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>🎯 Final Answer</h3>
+                                    <div class="complexity-badge">Θ(n)</div>
+                                    <p style="font-size: 1.3em; margin-top: 20px; color: #2d3748;">
+                                        Despite three nested loops, it's LINEAR!<br>
+                                        The inner modification of i prevents cubic growth.
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">🎓 What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ ALWAYS check if outer variables are modified in inner loops!</li>
+                                        <li>✅ Modified variables can drastically reduce total iterations</li>
+                                        <li>✅ Three nested loops ≠ automatically Θ(n³)</li>
+                                        <li>✅ Trace execution carefully for complex loops</li>
+                                    </ul>
+                                </div>
+
+                                <div class="warning-box">
+                                    <div class="warning-title">💡 Exam Tip:</div>
+                                    <p style="font-size: 1.1em; line-height: 1.8;">
+                                        This type of problem is designed to trick you!<br>
+                                        Many students see 3 nested loops and immediately write Θ(n³).<br>
+                                        <strong>Always check:</strong> Are outer variables modified inside?<br>
+                                        If yes, trace the execution carefully!
+                                    </p>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(3); showExercise(4)">
+                                    ✅ Mark Complete & Next Exercise →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXERCISE 5 -->
+                <div class="exercise" id="exercise-4">
+                    <div class="problem-section">
+                        <div class="problem-header">
+                            📝 Exercise 5: Logarithmic Outer with Modified Inner
+                        </div>
+                        <div class="solve-area">
+                            <div class="code-block">
+<span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">i</span> = <span class="number">1</span>; <span class="variable">i</span> &lt;= log<sub>2</sub>(<span class="variable">n</span>); ) {
+    <span class="keyword">for</span> (<span class="keyword">int</span> <span class="variable">j</span> = <span class="number">1</span>; <span class="variable">j</span> &lt;= <span class="variable">n</span>; ) {
+        <span class="variable">i</span>++;
+        <span class="variable">j</span> *= <span class="number">2</span>;
+    }
+}
+                            </div>
+
+                            <div class="warning-box">
+                                <div class="warning-title">⚠️ Another Tricky One!</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    The outer loop bound is log₂(n), but i is incremented in the inner loop!<br>
+                                    Don't assume simple multiplication of loop bounds.
+                                </p>
+                            </div>
+
+                            <div class="checklist">
+                                <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.3em;">✓ Your Analysis Checklist:</h4>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 1:</strong> Recognized i++ in inner loop
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 2:</strong> Counted j iterations (log₂ n)
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 3:</strong> Found how many ℓ iterations
+                                </div>
+                                <div class="checklist-item" onclick="toggleCheck(this)">
+                                    <span class="checkbox"></span>
+                                    <strong>Step 4:</strong> Calculated Θ(log n)
+                                </div>
+                            </div>
+
+                            <div class="interactive-input">
+                                <label class="input-label">Your Answer:</label>
+                                <textarea id="answer-4" placeholder="Key insight: i is incremented in inner loop...
+Step 1: Inner loop j doubles, so...
+Step 2: For each inner iteration, i increments...
+Step 3: ...
+Step 4: Therefore, Θ(...)"></textarea>
+                            </div>
+
+                            <div style="margin: 20px 0;">
+                                <button class="btn btn-hint" onclick="showHint(4, 1)">💡 Hint 1: j loop</button>
+                                <button class="btn btn-hint" onclick="showHint(4, 2)">💡 Hint 2: i grows</button>
+                                <button class="btn btn-hint" onclick="showHint(4, 3)">💡 Hint 3: ℓ runs</button>
+                                <button class="btn" onclick="showSolution(4)">✅ Show Full Solution</button>
+                            </div>
+
+                            <div class="hint-box" id="hint-4-1" style="display: none;">
+                                <div class="hint-title">💡 Hint 1: Inner Loop Analysis</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Inner loop: j doubles each time (j *= 2)<br>
+                                    j = 1, 2, 4, 8, ..., n<br>
+                                    This runs log₂(n) times<br><br>
+                                    But remember: i++ happens in this loop too!
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-4-2" style="display: none;">
+                                <div class="hint-title">💡 Hint 2: How i Grows</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    For ℓ = 1 (first outer iteration):<br>
+                                    • j loop runs log₂(n) times<br>
+                                    • Each time, i increments by 1<br>
+                                    • So after one complete j loop, i has increased by log₂(n)<br><br>
+                                    This means ℓ only runs a FEW times!
+                                </p>
+                            </div>
+
+                            <div class="hint-box" id="hint-4-3" style="display: none;">
+                                <div class="hint-title">💡 Hint 3: Total ℓ Iterations</div>
+                                <p style="font-size: 1.1em; line-height: 1.8;">
+                                    Outer loop condition: i ≤ log₂(n)<br>
+                                    Each ℓ iteration increases i by log₂(n)<br>
+                                    So ℓ runs approximately: log₂(n) / log₂(n) = constant times!<br><br>
+                                    Your teacher shows: ℓ runs 3 times inside ℓ-th loop<br>
+                                    Each ℓ: inner runs ½log₂(n)<br>
+                                    Total: 3 × ½log₂(n) = Θ(log n)<br><br>
+                                    <strong>Answer: Θ(log n)</strong>
+                                </p>
+                            </div>
+
+                            <div class="solution-panel" id="solution-4">
+                                <h3 style="color: #3ebd93; font-size: 2em; margin-bottom: 25px;">
+                                    ✅ Complete Solution (Teacher's Method)
+                                </h3>
+
+                                <div class="step">
+                                    <span class="step-number">1</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Analyze Inner Loop</div>
+                                        <div class="step-content">
+                                            <strong>Given:</strong> <code>for (int j = 1; j <= n; ) { i++; j *= 2; }</code><br><br>
+                                            
+                                            j doubles: j = 1, 2, 4, 8, ..., n<br>
+                                            Number of iterations: log₂(n)<br><br>
+                                            
+                                            <strong>But also:</strong> i++ happens each iteration!<br>
+                                            So for each complete inner loop, i increases by log₂(n)
+                                        </div>
+                                        <div class="formula-box">
+                                            2<sup>k</sup> = n ⇒ ℓ = log₂(n) = ½log₂(n) for a given ℓ
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">2</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Key Insight: i Modified Inside</div>
+                                        <div class="step-content">
+                                            <strong>Outer loop condition:</strong> i ≤ log₂(n)<br><br>
+                                            
+                                            <strong>For ℓ = 1:</strong> (first outer iteration)<br>
+                                            • i starts at 1<br>
+                                            • Inner loop runs log₂(n) times<br>
+                                            • After inner loop: i = 1 + log₂(n)<br><br>
+                                            
+                                            <strong>For ℓ = 2:</strong> (if it happens)<br>
+                                            • i starts at 1 + log₂(n)<br>
+                                            • But condition is i ≤ log₂(n)<br>
+                                            • So ℓ = 2 might not even run!<br><br>
+                                            
+                                            <strong>Teacher's analysis:</strong> ℓ runs approximately 3 times
+                                        </div>
+                                        <div class="formula-box">
+                                            ℓ = 1, ½log₂(n), log₂(n) | runs 3 times inside ℓ-th loop
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">3</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Calculate Total Operations</div>
+                                        <div class="step-content">
+                                            <strong>Teacher's formula:</strong><br><br>
+                                            
+                                            T(n) = 4c + 3 × ½log₂(n) = Θ(log₂ n)<br><br>
+                                            
+                                            <strong>Breakdown:</strong><br>
+                                            • ℓ runs: approximately 3 times (constant)<br>
+                                            • For each ℓ: inner runs ½log₂(n) times<br>
+                                            • Total: 3 × ½log₂(n) = 1.5 log₂(n)<br>
+                                            • Plus constant overhead: 4c
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = 4c + 3 × ½log₂(n) = Θ(log n)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step">
+                                    <span class="step-number">4</span>
+                                    <div style="display: inline-block; vertical-align: top; width: calc(100% - 60px);">
+                                        <div class="step-title">Simplify to Big-Theta</div>
+                                        <div class="step-content">
+                                            From T(n) = 4c + 1.5 log₂(n):<br><br>
+                                            
+                                            <strong>Drop constant:</strong> 4c → (dropped)<br>
+                                            <strong>Drop coefficient:</strong> 1.5 log₂(n) → log₂(n)<br><br>
+                                            
+                                            Final answer: Θ(log n)
+                                        </div>
+                                        <div class="formula-box">
+                                            T(n) = Θ(log n)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="answer-box">
+                                    <h3>🎯 Final Answer</h3>
+                                    <div class="complexity-badge">Θ(log n)</div>
+                                    <p style="font-size: 1.3em; margin-top: 20px; color: #2d3748;">
+                                        The outer loop runs only a constant number of times<br>
+                                        because i grows rapidly in the inner loop!
+                                    </p>
+                                </div>
+
+                                <div class="key-insight">
+                                    <div class="key-insight-title">🎓 What You Learned:</div>
+                                    <ul style="font-size: 1.1em; line-height: 2;">
+                                        <li>✅ When outer variable modified inside, count actual iterations</li>
+                                        <li>✅ Logarithmic bounds can still give logarithmic complexity</li>
+                                        <li>✅ Fast inner growth limits outer loop executions</li>
+                                        <li>✅ Always trace execution for modified loop variables</li>
+                                    </ul>
+                                </div>
+
+                                <div class="note-box">
+                                    <div class="note-title">🎯 Pattern Recognition:</div>
+                                    <p style="font-size: 1.1em; line-height: 1.8;">
+                                        When you see:<br>
+                                        • Outer loop with small bound (like log n)<br>
+                                        • Inner loop modifying outer variable<br>
+                                        • Inner loop with logarithmic growth<br><br>
+                                        → Result is typically Θ(log n) because outer runs few times
+                                    </p>
+                                </div>
+
+                                <button class="btn" onclick="markComplete(4); showCongrats()">
+                                    🎉 Complete Section I! 
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REFERENCE VIEW -->
+            <div class="view" id="reference-view">
+                <h2 style="color: #667eea; font-size: 2.5em; margin-bottom: 30px;">
+                    📖 Quick Reference Guide
+                </h2>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">Loop Pattern Recognition</h3>
+
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Loop Pattern</th>
+                                <th>Example</th>
+                                <th>Iterations</th>
+                                <th>Complexity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Linear Increment</strong></td>
+                                <td>i = 1 to n, i++</td>
+                                <td>n</td>
+                                <td>Θ(n)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Constant Bound</strong></td>
+                                <td>j = 1 to 100, j++</td>
+                                <td>100</td>
+                                <td>Θ(1)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Double Growth</strong></td>
+                                <td>i = 1 to n, i *= 2</td>
+                                <td>log₂(n)</td>
+                                <td>Θ(log n)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Triple Growth</strong></td>
+                                <td>i = 1 to n, i *= 3</td>
+                                <td>log₃(n)</td>
+                                <td>Θ(log n)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Nested (n × 100)</strong></td>
+                                <td>Outer n, Inner 100</td>
+                                <td>n × 100</td>
+                                <td>Θ(n)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Nested (n × log n)</strong></td>
+                                <td>Outer n, Inner log n</td>
+                                <td>n × log n</td>
+                                <td>Θ(n log n)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">Complexity Hierarchy</h3>
+                    <div class="formula-box" style="font-size: 1.3em;">
+                        Θ(1) &lt; Θ(log n) &lt; Θ(√n) &lt; Θ(n) &lt; Θ(n log n) &lt; Θ(n²) &lt; Θ(n³) &lt; Θ(2ⁿ) &lt; Θ(n!)
+                    </div>
+                    <div style="text-align: center; margin-top: 20px; font-size: 1.2em; color: #4a5568;">
+                        Faster ← ————————————————————— → Slower
+                    </div>
+                </div>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">Key Formulas</h3>
+                    
+                    <div class="method-step">
+                        <div class="method-title">Logarithm Relationships:</div>
+                        <div class="formula-box" style="text-align: left;">
+                            • 2<sup>k</sup> = n ⇔ k = log₂(n)<br>
+                            • 3<sup>k</sup> = n ⇔ k = log₃(n)<br>
+                            • log<sub>a</sub>(n) = log<sub>b</sub>(n) / log<sub>b</sub>(a)<br>
+                            • log₃(n) ≈ log₂(n) / 1.585 ≈ 0.63 × log₂(n)<br>
+                            • All logarithms are Θ(log n) regardless of base
+                        </div>
+                    </div>
+
+                    <div class="method-step">
+                        <div class="method-title">Summation Formulas:</div>
+                        <div class="formula-box" style="text-align: left;">
+                            • Σ(i=1 to n) 1 = n<br>
+                            • Σ(i=1 to n) i = n(n+1)/2 ≈ n²/2<br>
+                            • Σ(i=1 to n) i² = n(n+1)(2n+1)/6 ≈ n³/3<br>
+                            • Σ(i=0 to n) 2<sup>i</sup> = 2<sup>n+1</sup> - 1 ≈ 2<sup>n+1</sup>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="methodology-box">
+                    <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 20px;">Common Mistakes Checklist</h3>
+                    
+                    <div class="warning-box">
+                        <div class="warning-title">❌ Mistake #1:</div>
+                        <p style="font-size: 1.1em;">Forgetting that constants (like 100) are Θ(1), not Θ(100)</p>
+                    </div>
+
+                    <div class="warning-box">
+                        <div class="warning-title">❌ Mistake #2:</div>
+                        <p style="font-size: 1.1em;">Not recognizing exponential growth leads to logarithmic time</p>
+                    </div>
+
+                    <div class="warning-box">
+                        <div class="warning-title">❌ Mistake #3:</div>
+                        <p style="font-size: 1.1em;">Missing that outer loop variables are modified inside inner loops</p>
+                    </div>
+
+                    <div class="warning-box">
+                        <div class="warning-title">❌ Mistake #4:</div>
+                        <p style="font-size: 1.1em;">Assuming 3 nested loops always means Θ(n³)</p>
+                    </div>
+
+                    <div class="warning-box">
+                        <div class="warning-title">❌ Mistake #5:</div>
+                        <p style="font-size: 1.1em;">Not showing step-by-step work (loses points even if answer is right!)</p>
+                    </div>
+                </div>
+
+                <div class="key-insight">
+                    <div class="key-insight-title">🏆 Exam Success Checklist:</div>
+                    <div class="checklist">
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Always identify loop type first (linear vs exponential)
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Check if outer variables are modified in inner loops
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Write out the progression of loop variables
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Show T(n) = ... formula with all steps
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Simplify to Big-Theta at the end
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checkbox"></span>
+                            Double-check: does the answer make intuitive sense?
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let completedExercises = [false, false, false, false, false];
+        let currentView = 'methodology';
+        let currentExercise = 0;
+
+        function showView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(viewName + '-view').classList.add('active');
+            document.querySelectorAll('.tab')[viewName === 'methodology' ? 0 : viewName === 'practice' ? 1 : 2].classList.add('active');
+            
+            currentView = viewName;
+        }
+
+        function showExercise(index) {
+            document.querySelectorAll('.exercise').forEach(e => e.classList.remove('active'));
+            document.querySelectorAll('.exercise-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('exercise-' + index).classList.add('active');
+            document.querySelectorAll('.exercise-btn')[index].classList.add('active');
+            
+            currentExercise = index;
+            
+            // Scroll to top of exercise
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleCheck(element) {
+            element.classList.toggle('checked');
+        }
+
+        function showHint(exerciseId, hintNumber) {
+            const hintId = 'hint-' + exerciseId + '-' + hintNumber;
+            const hint = document.getElementById(hintId);
+            if (hint.style.display === 'none') {
+                hint.style.display = 'block';
+            } else {
+                hint.style.display = 'none';
+            }
+        }
+
+        function showSolution(exerciseId) {
+            const solution = document.getElementById('solution-' + exerciseId);
+            solution.classList.add('show');
+            
+            // Scroll to solution
+            solution.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function markComplete(exerciseId) {
+            completedExercises[exerciseId] = true;
+            document.querySelectorAll('.exercise-btn')[exerciseId].classList.add('completed');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const completed = completedExercises.filter(x => x).length;
+            const total = completedExercises.length;
+            const percentage = Math.round((completed / total) * 100);
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = percentage + '% Complete (' + completed + '/' + total + ')';
+        }
+
+        function showCongrats() {
+            alert('🎉 Congratulations! You\'ve completed all exercises in Section I!\n\n' +
+                  'You now have a deep understanding of loop complexity analysis.\n\n' +
+                  '✅ You can solve linear increment loops\n' +
+                  '✅ You can solve exponential growth loops\n' +
+                  '✅ You can solve nested loops\n' +
+                  '✅ You can handle tricky modified variable loops\n\n' +
+                  'You\'re ready for the exam! 🚀');
+            
+            // Mark all as complete
+            completedExercises = [true, true, true, true, true];
+            document.querySelectorAll('.exercise-btn').forEach(btn => btn.classList.add('completed'));
+            updateProgress();
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
